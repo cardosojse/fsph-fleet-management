@@ -18,6 +18,8 @@ import br.com.gestaofrota.application.services.SvoTeamService;
 import br.com.gestaofrota.application.services.SvoDutyShiftService;
 import br.com.gestaofrota.application.services.FuelCardService;
 import br.com.gestaofrota.application.services.SvoDeathRequestService;
+import br.com.gestaofrota.application.imports.FleetImportService;
+import org.springframework.jdbc.core.JdbcTemplate;
 import br.com.gestaofrota.infra.repositories.RolePermissionRepository;
 import br.com.gestaofrota.infra.config.startup.AdminInitializer;
 import br.com.gestaofrota.infra.security.services.RevokedTokenService;
@@ -104,6 +106,12 @@ class OpenApiConfigTests {
 
     @MockitoBean
     private SvoDeathRequestService svoDeathRequestService;
+
+    @MockitoBean
+    private FleetImportService fleetImportService;
+
+    @MockitoBean
+    private JdbcTemplate jdbcTemplate;
 
     @MockitoBean
     private RolePermissionRepository rolePermissionRepository;

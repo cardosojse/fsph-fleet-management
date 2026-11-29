@@ -22,6 +22,8 @@ import br.com.gestaofrota.application.services.SvoTeamService;
 import br.com.gestaofrota.application.services.SvoDutyShiftService;
 import br.com.gestaofrota.application.services.FuelCardService;
 import br.com.gestaofrota.application.services.SvoDeathRequestService;
+import br.com.gestaofrota.application.imports.FleetImportService;
+import org.springframework.jdbc.core.JdbcTemplate;
 import br.com.gestaofrota.infra.repositories.RolePermissionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,6 +99,12 @@ class GestaoFrotaApplicationTests {
 
 	@MockitoBean
 	private SvoDeathRequestService svoDeathRequestService;
+
+	@MockitoBean
+	private FleetImportService fleetImportService;
+
+	@MockitoBean
+	private JdbcTemplate jdbcTemplate;
 
 	@MockitoBean
 	private RolePermissionRepository rolePermissionRepository;
