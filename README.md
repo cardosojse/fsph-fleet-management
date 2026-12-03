@@ -71,6 +71,9 @@ CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
 Altere as senhas de exemplo e gere um JWT secret aleatório para o ambiente local.
+O `JWT_SECRET` deve ter pelo menos 32 caracteres. Para gerar um valor, execute
+`openssl rand -base64 32` e copie o resultado para essa variável no `.env`.
+Use valores sem aspas e sem `export`, pois o backend lê esse arquivo como properties.
 Para mais de um frontend, informe as origens permitidas separadas por vírgula em
 `CORS_ALLOWED_ORIGINS`, sem usar curingas.
 
@@ -111,21 +114,18 @@ docker compose logs -f postgres
 
 Pressione `Ctrl+C` para sair da visualização dos logs. Isso não encerra o banco.
 
-## 4. Carregar as variáveis para o backend
+## 4. Configurar a execução do backend
 
-O Docker Compose lê o `.env` automaticamente, mas o Spring Boot não. Por isso, carregue as variáveis no terminal:
+O Docker Compose e o backend leem o `.env` automaticamente a partir do diretório
+de execução. No IntelliJ, configure o **Working directory** da execução de
+`GestaoFrotaApplication` para a raiz deste repositório.
 
-```bash
-set -a
-source .env
-set +a
-```
-
-Esse comando deve ser executado na raiz do projeto e repetido sempre que um novo terminal for aberto para iniciar o backend.
+O arquivo é opcional: em ambientes como Render, as variáveis podem ser fornecidas
+diretamente pelo ambiente. Variáveis de ambiente têm prioridade sobre o `.env`.
 
 ## 5. Iniciar o backend
 
-Depois de carregar as variáveis, execute a aplicação na raiz do repositório:
+Execute a aplicação na raiz do repositório ou inicie `GestaoFrotaApplication` pelo IntelliJ:
 
 ```bash
 ./mvnw spring-boot:run
@@ -152,7 +152,7 @@ Sempre siga esta ordem:
 1. Entrar na raiz do projeto;
 2. iniciar o PostgreSQL;
 3. confirmar que o banco está saudável;
-4. carregar as variáveis do `.env`;
+4. conferir as variáveis do `.env` e o diretório de execução;
 5. iniciar o Spring Boot.
 
 Comandos resumidos:
@@ -162,10 +162,6 @@ cd fsph-fleet-management
 
 docker compose up -d postgres
 docker compose ps
-
-set -a
-source .env
-set +a
 
 ./mvnw spring-boot:run
 ```
@@ -223,10 +219,6 @@ Ao começar a trabalhar:
 ```bash
 cd fsph-fleet-management
 docker compose up -d postgres
-
-set -a
-source .env
-set +a
 
 ./mvnw spring-boot:run
 ```

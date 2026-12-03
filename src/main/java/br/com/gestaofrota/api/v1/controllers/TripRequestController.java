@@ -35,7 +35,7 @@ public class TripRequestController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('TRIP_REQUESTS_READ')")
+    @PreAuthorize("hasAnyAuthority('TRIP_REQUESTS_READ', 'TRIP_REQUESTS_MANAGE')")
     public List<TripRequestResponse> listAll(
             @RequestParam(required = false) TripRequestStatus status
     ) {

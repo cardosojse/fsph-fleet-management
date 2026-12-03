@@ -16,33 +16,39 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.LinkedHashMap;
+import br.com.gestaofrota.application.reports.ReportSnapshotStore;
+import br.com.gestaofrota.application.reports.ReportRequestContext;
 import java.util.List;
+import java.util.Set;
+import br.com.gestaofrota.domain.enums.Permission;
+import static br.com.gestaofrota.domain.enums.Permission.*;
 import java.util.Objects;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/reports/svo")
+@RequestMapping({"/api/v1/reports/svo", "/api/v1/reports/fleet"})
 public class SvoOperationsReportController {
-    private static final String REQUESTS = "hasAuthority('TRIP_REQUESTS_READ')";
+    private static final String REQUESTS = "hasAnyAuthority('SVO_REQUESTS_READ', 'TRIP_REQUESTS_READ')";
     private static final String TRIPS = "hasAuthority('TRIPS_READ') and !hasRole('MOTORISTA')";
-    private static final String TRIAGE = REQUESTS + " and " + TRIPS;
+    private static final String TRIAGE = "hasAuthority('SVO_REQUESTS_READ') or (hasAuthority('TRIP_REQUESTS_READ') and " + TRIPS + ")";
     private static final String ONGOING = TRIPS + " and hasAuthority('VEHICLES_READ')"
             + " and hasAuthority('DRIVERS_READ') and hasAuthority('SECTORS_READ')";
     private static final String FUELINGS = "hasAuthority('FUELINGS_READ')";
     private static final String MAINTENANCE = "hasAuthority('MAINTENANCES_READ')";
     private static final Duration RETENTION = Duration.ofMinutes(30);
-    private static final int MAX_SNAPSHOTS = 256;
 
     private final SvoOperationsReportService queries;
+    private final br.com.gestaofrota.application.reports.SvoRequestReportService svo;
     private final SvoFleetPanelsReportService fleetPanels;
     private final ReportGenerationService generator;
     private final ReportValidator validator;
-    private final LinkedHashMap<UUID, Snapshot> snapshots = new LinkedHashMap<>();
+    private final ReportSnapshotStore snapshots;
 
     public SvoOperationsReportController(SvoOperationsReportService queries, SvoFleetPanelsReportService fleetPanels,
                                          ReportGenerationService generator,
-                                         ReportValidator validator) {
+                                         ReportValidator validator, ReportSnapshotStore snapshots, br.com.gestaofrota.application.reports.SvoRequestReportService svo) {
+        this.svo=svo;
+        this.snapshots = snapshots;
         this.queries = queries;
         this.fleetPanels = fleetPanels;
         this.generator = generator;
@@ -52,13 +58,13 @@ public class SvoOperationsReportController {
     @GetMapping("/triage")
     @PreAuthorize(TRIAGE)
     public ResponseEntity<View> triage(@AuthenticationPrincipal AuthenticatedUser user) {
-        return store("triage", user, queries.triage());
+        return store("triage", user, user.permissions().contains(SVO_REQUESTS_READ) ? svo.triage(Instant.now()) : queries.triage());
     }
 
     @GetMapping("/daily-requests")
     @PreAuthorize(REQUESTS)
     public ResponseEntity<View> daily(@AuthenticationPrincipal AuthenticatedUser user) {
-        return store("daily-requests", user, queries.daily());
+        return store("daily-requests", user, user.permissions().contains(SVO_REQUESTS_READ) ? svo.daily(Instant.now()) : queries.daily());
     }
 
     @GetMapping("/ongoing-trips")
@@ -96,11 +102,10 @@ public class SvoOperationsReportController {
                                             @RequestParam UUID snapshotId,
                                             @AuthenticationPrincipal AuthenticatedUser user) {
         Snapshot snapshot;
-        synchronized (snapshots) {
-            snapshot = snapshots.get(snapshotId);
-        }
+        snapshot = snapshots.get(ReportRequestContext.namespace("svo-operations"), snapshotId, Snapshot.class);
         if (snapshot == null || snapshot.expired() || !snapshot.owner.equals(user.id())
-                || !Objects.equals(snapshot.sector, user.sectorId()) || !snapshot.kind.equals(kind)) {
+                || !Objects.equals(snapshot.sector, user.sectorId()) || !snapshot.kind.equals(kind)
+                || !user.permissions().containsAll(snapshot.required)) {
             throw new ResourceNotFoundException("Consulta de relatório", snapshotId);
         }
         boolean pdf = format.equals("pdf");
@@ -114,22 +119,31 @@ public class SvoOperationsReportController {
     }
 
     private ResponseEntity<View> store(String kind, AuthenticatedUser user, ReportData data) {
+        data = ReportRequestContext.apply(data);
         validator.validate(data, ReportFormat.PDF);
         validator.validate(data, ReportFormat.EXCEL);
         var id = UUID.randomUUID();
-        synchronized (snapshots) {
-            snapshots.values().removeIf(Snapshot::expired);
-            if (snapshots.size() >= MAX_SNAPSHOTS) snapshots.pollFirstEntry();
-            snapshots.put(id, new Snapshot(user.id(), user.sectorId(), kind, data, Instant.now().plus(RETENTION)));
-        }
+        snapshots.put(ReportRequestContext.namespace("svo-operations"), id, new Snapshot(user.id(), user.sectorId(), kind, data, required(kind, user), Instant.now().plus(RETENTION)));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new View(id, data.title(),
                 data.header().referenceAt(), data.header().referenceLabel(), data.source(), data.columns(), data.rows()));
+    }
+
+    private Set<Permission> required(String kind, AuthenticatedUser user) {
+        if ((kind.equals("triage") || kind.equals("daily-requests"))
+                && user.permissions().contains(SVO_REQUESTS_READ)) return Set.of(SVO_REQUESTS_READ);
+        return switch (kind) {
+            case "triage" -> Set.of(TRIP_REQUESTS_READ, TRIPS_READ);
+            case "daily-requests" -> Set.of(TRIP_REQUESTS_READ);
+            case "ongoing-trips" -> Set.of(TRIPS_READ, VEHICLES_READ, DRIVERS_READ, SECTORS_READ);
+            case "maintenance-alerts" -> Set.of(MAINTENANCES_READ);
+            default -> Set.of(FUELINGS_READ);
+        };
     }
 
     public record View(UUID snapshotId, String title, Instant referenceAt, String referenceLabel, String context,
                        List<String> columns, List<List<String>> rows) {}
 
-    private record Snapshot(UUID owner, UUID sector, String kind, ReportData data, Instant expiresAt) {
+    private record Snapshot(UUID owner, UUID sector, String kind, ReportData data, Set<Permission> required, Instant expiresAt) {
         boolean expired() { return !Instant.now().isBefore(expiresAt); }
     }
 }

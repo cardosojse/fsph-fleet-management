@@ -20,6 +20,10 @@ public interface SvoDeathRequestRepository extends JpaRepository<SvoDeathRequest
 
     Page<SvoDeathRequest> findByRequesterIdOrderByCreatedAtDesc(UUID requesterId, Pageable pageable);
 
+    long countByStatus(SvoRequestStatus status);
+    @Query("select count(r) from SvoDeathRequest r where r.createdAt >= :from and r.createdAt < :to")
+    long countCreatedInPeriod(@Param("from") Instant from, @Param("to") Instant to);
+
     long countByCreatedAtBetween(Instant from, Instant to);
 
     @Query("SELECT r FROM SvoDeathRequest r " +

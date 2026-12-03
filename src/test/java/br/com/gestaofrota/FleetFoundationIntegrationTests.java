@@ -47,6 +47,22 @@ class FleetFoundationIntegrationTests extends PostgresIntegrationTest {
     @Autowired private JdbcTemplate jdbc;
 
     @Test
+    void persistsExtendedVehicleFieldsAndRejectsRegressiveMileage() {
+        var request=new br.com.gestaofrota.api.v1.dtos.requests.CreateVehicleRequest(null, plate(), "Van", 8,
+                "SVO", 1000L, 2024, "DIESEL", "Van", "Veículo de apoio");
+        var saved=vehicles.create(request);
+        var found=vehicles.find(saved.getId());
+        assertThat(found.getYear()).isEqualTo(2024);
+        assertThat(found.getFuelType()).isEqualTo("DIESEL");
+        assertThat(found.getCategory()).isEqualTo("Van");
+        assertThat(found.getNotes()).isEqualTo("Veículo de apoio");
+        assertThatThrownBy(() -> vehicles.update(saved.getId(), new br.com.gestaofrota.api.v1.dtos.requests.UpdateVehicleRequest(
+                null, saved.getPlate(), "Van", 8, "SVO", 999L, 2025, "FLEX", "Carro", null)))
+                .isInstanceOf(ConflictException.class);
+        assertThat(vehicles.find(saved.getId()).getYear()).isEqualTo(2024);
+    }
+
+    @Test
     void migratesNewTablesAndPersistsVehicleWithSector() {
         Sector sector = sector();
         Vehicle vehicle = vehicles.create(sector.getId(), "abc-1234", "Van", 8, "Transporte", 2500);

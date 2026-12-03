@@ -29,6 +29,13 @@ public class DriverService {
     public List<Driver> list() { return drivers.findAll(Sort.by("id")); }
 
     @Transactional(readOnly = true)
+    public List<User> candidates() {
+        var registered=drivers.findAll().stream().map(d -> d.getUser().getId()).collect(java.util.stream.Collectors.toSet());
+        return users.findAll(Sort.by("name")).stream()
+                .filter(u -> u.isActive() && u.getRole()==UserRole.MOTORISTA && !registered.contains(u.getId())).toList();
+    }
+
+    @Transactional(readOnly = true)
     public Driver find(UUID id) {
         return drivers.findById(id).orElseThrow(() -> new ResourceNotFoundException("Motorista", id));
     }

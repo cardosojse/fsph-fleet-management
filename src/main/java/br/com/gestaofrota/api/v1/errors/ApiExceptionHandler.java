@@ -49,6 +49,11 @@ public class ApiExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ProblemDetail handleUploadTooLarge() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "Cada arquivo deve ter até 5 MB e o envio completo até 31 MB");
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail handleDataIntegrityViolation() {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(

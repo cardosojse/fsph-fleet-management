@@ -51,6 +51,8 @@ class FleetControllerAuthorizationTests {
     @MockitoBean private VehicleDocumentService documents;
     @MockitoBean private TripUtilizationService tripUtilization;
     @MockitoBean private DriverService drivers;
+    @MockitoBean private br.com.gestaofrota.application.services.DriverRegistrationService registration;
+    @MockitoBean private br.com.gestaofrota.application.services.DriverDocumentService driverDocuments;
     @MockitoBean private DriverLicenseService licenses;
     @MockitoBean private JwtService jwtService;
     @MockitoBean private RevokedTokenService revokedTokenService;

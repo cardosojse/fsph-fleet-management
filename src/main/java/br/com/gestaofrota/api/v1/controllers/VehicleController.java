@@ -80,15 +80,7 @@ public class VehicleController {
     @PostMapping
     @PreAuthorize("hasAuthority('VEHICLES_WRITE')")
     public ResponseEntity<VehicleResponse> create(@Valid @RequestBody CreateVehicleRequest request) {
-        VehicleResponse result = VehicleResponse.from(vehicles.create(
-                request.sectorId(),
-                request.plate(),
-                request.model(),
-                request.capacity(),
-                request.usageType(),
-                request.currentOdometerKm()
-            )
-        );
+        VehicleResponse result = VehicleResponse.from(vehicles.create(request));
 
         return ResponseEntity.created(URI.create("/api/v1/vehicles/" + result.id())).body(result);
     }
@@ -96,17 +88,7 @@ public class VehicleController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('VEHICLES_WRITE')")
     public VehicleResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateVehicleRequest request) {
-        return VehicleResponse.from(
-                vehicles.update(
-                    id,
-                    request.sectorId(),
-                    request.plate(),
-                    request.model(),
-                    request.capacity(),
-                    request.usageType(),
-                    request.currentOdometerKm()
-                )
-        );
+        return VehicleResponse.from(vehicles.update(id, request));
     }
 
     @DeleteMapping("/{id}")

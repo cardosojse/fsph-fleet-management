@@ -14,25 +14,26 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.LinkedHashMap;
+import br.com.gestaofrota.application.reports.ReportSnapshotStore;
+import br.com.gestaofrota.application.reports.ReportRequestContext;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/reports/svo")
+@RequestMapping({"/api/v1/reports/svo", "/api/v1/reports/fleet"})
 @PreAuthorize("hasAuthority('VEHICLES_READ') and hasAuthority('TRIPS_READ') and !hasRole('MOTORISTA')")
 public class FleetStatusReportController {
     private static final Duration RETENTION = Duration.ofMinutes(30);
-    private static final int MAX_SNAPSHOTS = 1024;
 
     private final FleetStatusReportService queries;
     private final ReportGenerationService generator;
     private final ReportValidator validator;
-    private final LinkedHashMap<UUID, Snapshot> snapshots = new LinkedHashMap<>();
+    private final ReportSnapshotStore snapshots;
 
     public FleetStatusReportController(FleetStatusReportService queries, ReportGenerationService generator,
-                                       ReportValidator validator) {
+                                       ReportValidator validator, ReportSnapshotStore snapshots) {
+        this.snapshots = snapshots;
         this.queries = queries;
         this.generator = generator;
         this.validator = validator;
@@ -45,11 +46,7 @@ public class FleetStatusReportController {
         var title = kind.equals("availability") ? "Disponibilidade da frota" : "Frota por status";
         var view = new View(id, title, result.referenceAt(), header(result.referenceAt()).referenceLabel(),
                 result.totalActive(), result.rows());
-        synchronized (snapshots) {
-            snapshots.values().removeIf(Snapshot::expired);
-            if (snapshots.size() >= MAX_SNAPSHOTS) snapshots.pollFirstEntry();
-            snapshots.put(id, new Snapshot(user.id(), user.sectorId(), kind, view, Instant.now().plus(RETENTION)));
-        }
+        snapshots.put(ReportRequestContext.namespace("fleet-status"), id, new Snapshot(user.id(), user.sectorId(), kind, view, Instant.now().plus(RETENTION)));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(view);
     }
 
@@ -58,9 +55,7 @@ public class FleetStatusReportController {
                                             @RequestParam UUID snapshotId,
                                             @AuthenticationPrincipal AuthenticatedUser user) {
         Snapshot snapshot;
-        synchronized (snapshots) {
-            snapshot = snapshots.get(snapshotId);
-        }
+        snapshot = snapshots.get(ReportRequestContext.namespace("fleet-status"), snapshotId, Snapshot.class);
         if (snapshot == null || snapshot.expired() || !snapshot.owner().equals(user.id())
                 || !Objects.equals(snapshot.sector(), user.sectorId()) || !snapshot.kind().equals(kind)) {
             throw new ResourceNotFoundException("Consulta de relatório", snapshotId);
@@ -69,6 +64,7 @@ public class FleetStatusReportController {
         var data = FleetStatusReportService.toReportData(view.title(),
                 new FleetStatusReportService.Result(view.referenceAt(), view.totalActive(), view.rows()),
                 ReportHeader.Kind.INDIVIDUAL);
+        data = ReportRequestContext.apply(data);
         boolean pdf = format.equals("pdf");
         var reportFormat = pdf ? ReportFormat.PDF : ReportFormat.EXCEL;
         validator.validate(data, reportFormat);
