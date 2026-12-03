@@ -36,7 +36,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@MockitoBean(types = FuelingReportQueryService.class)
+@MockitoBean(types = {FuelingReportQueryService.class,
+        br.com.gestaofrota.application.services.DriverRegistrationService.class,
+        br.com.gestaofrota.application.services.DriverDocumentService.class,
+        br.com.gestaofrota.application.reports.SvoRequestReportService.class})
 class GestaoFrotaApplicationTests {
 
 	@MockitoBean

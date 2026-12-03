@@ -42,6 +42,19 @@ public class Vehicle {
     @Column(name = "in_maintenance", nullable = false)
     private boolean inMaintenance = false;
 
+    private Integer year;
+    @Column(length=30) private String fuelType;
+    @Column(length=50) private String category;
+    @Column(length=2000) private String notes;
+
+    public Integer getYear() { return year; }
+    public String getFuelType() { return fuelType; }
+    public String getCategory() { return category; }
+    public String getNotes() { return notes; }
+    public void updateDetails(Integer year, String fuelType, String category, String notes) {
+        this.year=year; this.fuelType=fuelType; this.category=category; this.notes=notes;
+    }
+
     @Version
     @Column(nullable = false)
     private long version;

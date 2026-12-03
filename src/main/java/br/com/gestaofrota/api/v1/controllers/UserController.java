@@ -33,6 +33,14 @@ public class UserController {
         return userService.list().stream().map(UserResponse::from).toList();
     }
 
+    @GetMapping("/svo-team-candidates")
+    @PreAuthorize("hasAuthority('SVO_TEAMS_WRITE')")
+    public List<TeamCandidate> svoCandidates() {
+        return userService.list().stream().filter(br.com.gestaofrota.domain.models.User::isActive)
+                .map(u -> new TeamCandidate(u.getId(), u.getName())).toList();
+    }
+    public record TeamCandidate(UUID id, String name) {}
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('USERS_READ')")
     public UserResponse find(@PathVariable UUID id) {

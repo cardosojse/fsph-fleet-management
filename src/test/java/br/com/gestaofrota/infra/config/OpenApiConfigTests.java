@@ -40,7 +40,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@MockitoBean(types = FuelingReportQueryService.class)
+@MockitoBean(types = {FuelingReportQueryService.class,
+        br.com.gestaofrota.application.services.DriverRegistrationService.class,
+        br.com.gestaofrota.application.services.DriverDocumentService.class,
+        br.com.gestaofrota.application.reports.SvoRequestReportService.class})
 class OpenApiConfigTests {
 
     @Autowired

@@ -16,7 +16,8 @@ public record VehicleResponse(
         boolean inMaintenance,
         boolean available,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        Integer year, String fuelType, String category, String notes
 ) {
     public static VehicleResponse from(Vehicle vehicle) {
         return new VehicleResponse(
@@ -31,7 +32,7 @@ public record VehicleResponse(
                 vehicle.isInMaintenance(),
                 vehicle.isAvailableForAllocation(),
                 vehicle.getCreatedAt(),
-                vehicle.getUpdatedAt()
+                vehicle.getUpdatedAt(), vehicle.getYear(), vehicle.getFuelType(), vehicle.getCategory(), vehicle.getNotes()
         );
     }
 }

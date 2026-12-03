@@ -9,6 +9,10 @@ public record CreateVehicleRequest(
         @NotBlank @Size(max = 150) String model,
         @NotNull @Positive Integer capacity,
         @NotBlank @Size(max = 50) String usageType,
-        @NotNull @PositiveOrZero Long currentOdometerKm
+        @NotNull @PositiveOrZero Long currentOdometerKm,
+        @Min(1900) @Max(2100) Integer year,
+        @Size(max=30) String fuelType,
+        @Size(max=50) String category,
+        @Size(max=2000) String notes
 ) {
 }

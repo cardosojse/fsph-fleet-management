@@ -141,6 +141,19 @@ public class VehicleService {
     }
 
     @Transactional
+    public Vehicle create(br.com.gestaofrota.api.v1.dtos.requests.CreateVehicleRequest r) {
+        var vehicle=create(r.sectorId(), r.plate(), r.model(), r.capacity(), r.usageType(), r.currentOdometerKm());
+        vehicle.updateDetails(r.year(), r.fuelType(), r.category(), r.notes());
+        return vehicle;
+    }
+    @Transactional
+    public Vehicle update(UUID id, br.com.gestaofrota.api.v1.dtos.requests.UpdateVehicleRequest r) {
+        var vehicle=update(id, r.sectorId(), r.plate(), r.model(), r.capacity(), r.usageType(), r.currentOdometerKm());
+        vehicle.updateDetails(r.year(), r.fuelType(), r.category(), r.notes());
+        return vehicle;
+    }
+
+    @Transactional
     public void deactivate(UUID id) {
         Vehicle vehicle = find(id);
         vehicle.deactivate();

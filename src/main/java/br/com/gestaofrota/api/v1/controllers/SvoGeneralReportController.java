@@ -15,26 +15,35 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.LinkedHashMap;
+import br.com.gestaofrota.application.reports.ReportSnapshotStore;
 import java.util.List;
+import java.util.Set;
+import br.com.gestaofrota.domain.enums.Permission;
 import java.util.Objects;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/reports/svo/general")
-@PreAuthorize("!hasRole('MOTORISTA') and hasAuthority('VEHICLES_READ') and hasAuthority('TRIPS_READ')"
+@PreAuthorize("hasAuthority('SVO_REQUESTS_READ') or (!hasRole('MOTORISTA') and hasAuthority('VEHICLES_READ') and hasAuthority('TRIPS_READ')"
         + " and hasAuthority('TRIP_REQUESTS_READ') and hasAuthority('DRIVERS_READ') and hasAuthority('SECTORS_READ')"
-        + " and hasAuthority('FUELINGS_READ') and hasAuthority('MAINTENANCES_READ')")
+        + " and hasAuthority('FUELINGS_READ') and hasAuthority('MAINTENANCES_READ'))")
 public class SvoGeneralReportController {
+    private static final Set<Permission> LEGACY_READ = Set.of(
+            Permission.VEHICLES_READ, Permission.TRIPS_READ,
+            Permission.TRIP_REQUESTS_READ, Permission.DRIVERS_READ,
+            Permission.SECTORS_READ, Permission.FUELINGS_READ,
+            Permission.MAINTENANCES_READ);
     private static final Duration RETENTION = Duration.ofMinutes(30);
-    private static final int MAX_SNAPSHOTS = 128;
     private final SvoGeneralReportService queries;
+    private final br.com.gestaofrota.application.reports.SvoRequestReportService svo;
     private final ReportValidator validator;
     private final ReportGenerationService generator;
-    private final LinkedHashMap<UUID, Snapshot> snapshots = new LinkedHashMap<>();
+    private final ReportSnapshotStore snapshots;
 
     public SvoGeneralReportController(SvoGeneralReportService queries, ReportValidator validator,
-                                      ReportGenerationService generator) {
+                                      ReportGenerationService generator, ReportSnapshotStore snapshots, br.com.gestaofrota.application.reports.SvoRequestReportService svo) {
+        this.svo=svo;
+        this.snapshots = snapshots;
         this.queries = queries;
         this.validator = validator;
         this.generator = generator;
@@ -44,17 +53,14 @@ public class SvoGeneralReportController {
     public ResponseEntity<View> view(@AuthenticationPrincipal AuthenticatedUser user,
                                      @RequestParam(defaultValue = "today") Period period,
                                      @RequestParam(required = false) UUID sectorId) {
-        var result = queries.query(period, sectorId);
+        var result = user.permissions().contains(Permission.SVO_REQUESTS_READ)
+                ? svo.general() : queries.query(period, sectorId);
         for (var section : result.sections()) {
             validator.validate(section.data(), ReportFormat.PDF);
             validator.validate(section.data(), ReportFormat.EXCEL);
         }
         var id = UUID.randomUUID();
-        synchronized (snapshots) {
-            snapshots.values().removeIf(Snapshot::expired);
-            if (snapshots.size() >= MAX_SNAPSHOTS) snapshots.pollFirstEntry();
-            snapshots.put(id, new Snapshot(user.id(), user.sectorId(), result, Instant.now().plus(RETENTION)));
-        }
+        snapshots.put("svo-general", id, new Snapshot(user.id(), user.sectorId(), result, user.permissions().contains(Permission.SVO_REQUESTS_READ) ? Set.of(Permission.SVO_REQUESTS_READ) : LEGACY_READ, Instant.now().plus(RETENTION)));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
                 new View(id, SvoGeneralReportService.TITLE, result.header().referenceAt(),
                         result.header().referenceLabel(), result.sections().stream().map(section -> {
@@ -67,11 +73,10 @@ public class SvoGeneralReportController {
     public ResponseEntity<byte[]> download(@PathVariable String format, @RequestParam UUID snapshotId,
                                             @AuthenticationPrincipal AuthenticatedUser user) {
         Snapshot snapshot;
-        synchronized (snapshots) {
-            snapshot = snapshots.get(snapshotId);
-        }
+        snapshot = snapshots.get("svo-general", snapshotId, Snapshot.class);
         if (snapshot == null || snapshot.expired() || !snapshot.owner.equals(user.id())
-                || !Objects.equals(snapshot.sector, user.sectorId())) {
+                || !Objects.equals(snapshot.sector, user.sectorId())
+                || !user.permissions().containsAll(snapshot.required)) {
             throw new ResourceNotFoundException("Consulta de relatório", snapshotId);
         }
         boolean pdf = format.equals("pdf");
@@ -89,7 +94,7 @@ public class SvoGeneralReportController {
                        List<SectionView> sections) {}
     public record SectionView(String indicator, String title, String context, List<String> columns,
                               List<List<String>> rows) {}
-    private record Snapshot(UUID owner, UUID sector, Result result, Instant expiresAt) {
+    private record Snapshot(UUID owner, UUID sector, Result result, Set<Permission> required, Instant expiresAt) {
         boolean expired() { return !Instant.now().isBefore(expiresAt); }
     }
 }
