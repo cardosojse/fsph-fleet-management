@@ -35,6 +35,7 @@ class TripServiceTests {
     @Mock private VehicleRepository vehicles;
     @Mock private DriverRepository drivers;
     @Mock private TripVehicleAuthorization authorization;
+    @Mock private MaintenanceAvailabilityGuard maintenanceGuard;
 
     private TripService service;
     private UUID userId;
@@ -45,7 +46,7 @@ class TripServiceTests {
 
     @BeforeEach
     void setUp() {
-        service = new TripService(trips, vehicles, drivers, Optional.of(authorization));
+        service = new TripService(trips, vehicles, drivers, Optional.of(authorization), maintenanceGuard);
         userId = UUID.randomUUID();
         driverId = UUID.randomUUID();
         vehicleId = UUID.randomUUID();
@@ -88,8 +89,19 @@ class TripServiceTests {
     }
 
     @Test
+    void rejectsVehicleInMaintenanceBeforeResolvingDriverOrCreatingTrip() {
+        lockActiveVehicle();
+        doThrow(new ConflictException("Veículo em manutenção não está disponível para viagens ou agendamentos"))
+                .when(maintenanceGuard).assertVehicleAvailableForAllocation(vehicleId);
+
+        assertThrows(ConflictException.class, () -> service.start(userId, vehicleId, 1200));
+
+        verifyNoInteractions(drivers, authorization, trips);
+    }
+
+    @Test
     void rejectsStartWhenAuthorizationProviderIsNotConfigured() {
-        service = new TripService(trips, vehicles, drivers, Optional.empty());
+        service = new TripService(trips, vehicles, drivers, Optional.empty(), maintenanceGuard);
         lockActiveVehicle();
         givenDriver(true);
 

@@ -6,19 +6,32 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** Banco isolado compartilhado pela suíte de integração, sem depender do .env local. */
 public abstract class PostgresIntegrationTest {
-    private static final String EXTERNAL_URL = System.getenv("FSPH_TEST_JDBC_URL");
+    private static final String EXTERNAL_URL = externalJdbcUrl();
     private static final PostgreSQLContainer POSTGRES;
     static {
         if (EXTERNAL_URL == null || EXTERNAL_URL.isBlank()) {
-            POSTGRES = new PostgreSQLContainer("postgres:17-alpine"); POSTGRES.start();
+            POSTGRES = new PostgreSQLContainer("postgres:18.7-alpine"); POSTGRES.start();
         } else {
-            if (!EXTERNAL_URL.startsWith("jdbc:postgresql://127.0.0.1:") || !EXTERNAL_URL.endsWith("/fsph_svo_test"))
-                throw new IllegalStateException("Use um PostgreSQL local isolado chamado fsph_svo_test");
+            if (!EXTERNAL_URL.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/(fsph_svo_test|fleet_test)"))
+                throw new IllegalStateException("Use um PostgreSQL local isolado chamado fsph_svo_test ou fleet_test");
             POSTGRES = null;
         }
     }
+
+    private static String externalJdbcUrl() {
+        String stagingUrl = System.getenv("FSPH_TEST_JDBC_URL");
+        String fleetUrl = System.getenv("FLEET_TEST_DATABASE_URL");
+        if (stagingUrl != null && !stagingUrl.isBlank() && fleetUrl != null && !fleetUrl.isBlank()
+                && !stagingUrl.equals(fleetUrl)) {
+            throw new IllegalStateException("Configure somente um banco de testes local por execução");
+        }
+        return stagingUrl != null && !stagingUrl.isBlank() ? stagingUrl : fleetUrl;
+    }
+
     protected static String jdbcUrl() { return POSTGRES == null ? EXTERNAL_URL : POSTGRES.getJdbcUrl(); }
-    protected static String databaseUsername() { return POSTGRES == null ? "fsph_svo_test" : POSTGRES.getUsername(); }
+    protected static String databaseUsername() {
+        return POSTGRES == null ? (EXTERNAL_URL.endsWith("/fleet_test") ? "fleet_test" : "fsph_svo_test") : POSTGRES.getUsername();
+    }
     protected static String databasePassword() { return POSTGRES == null ? "" : POSTGRES.getPassword(); }
 
     @DynamicPropertySource

@@ -10,6 +10,7 @@ import br.com.gestaofrota.infra.repositories.SectorRepository;
 import br.com.gestaofrota.infra.repositories.DriverRepository;
 import br.com.gestaofrota.infra.repositories.VehicleRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,12 +84,13 @@ public class VehicleService {
     @Transactional
     public Vehicle create(UUID sectorId, String plate, String model, int capacity, String usageType, long odometerKm) {
         String normalizedPlate = normalizePlate(plate);
+        validateRegistration(model, capacity, usageType, odometerKm);
 
         if (vehicles.existsByPlateIgnoreCase(normalizedPlate)) {
             throw new ConflictException("Já existe um veículo com esta placa");
         }
 
-        Vehicle saved = vehicles.save(new Vehicle(
+        Vehicle saved = save(new Vehicle(
                 findSector(sectorId),
                 normalizedPlate,
                 model.trim(),
@@ -111,7 +113,7 @@ public class VehicleService {
 
     @Transactional
     public Vehicle update(UUID id, UUID sectorId, String plate, String model, int capacity, String usageType, long odometerKm) {
-        Vehicle vehicle = find(id);
+        Vehicle vehicle = lock(id);
 
         if (!vehicle.isActive()) {
             throw new ConflictException("Veículo inativo não pode ser alterado");
@@ -122,12 +124,14 @@ public class VehicleService {
         }
 
         String normalizedPlate = normalizePlate(plate);
+        validateRegistration(model, capacity, usageType, odometerKm);
 
         if (vehicles.existsByPlateIgnoreCaseAndIdNot(normalizedPlate, id)) {
             throw new ConflictException("Já existe um veículo com esta placa");
         }
 
         vehicle.update(findSector(sectorId), normalizedPlate, model.trim(), capacity, usageType.trim(), odometerKm);
+        save(vehicle);
 
         if (auditLogService != null) {
             auditLogService.recordCurrent(
@@ -142,7 +146,7 @@ public class VehicleService {
 
     @Transactional
     public void deactivate(UUID id) {
-        Vehicle vehicle = find(id);
+        Vehicle vehicle = lock(id);
         vehicle.deactivate();
         if (auditLogService != null) {
             auditLogService.recordCurrent(
@@ -161,12 +165,41 @@ public class VehicleService {
     }
 
     private String normalizePlate(String plate) {
-        String normalized = plate.trim().replace("-", "").toUpperCase(Locale.ROOT);
-
-        if (!normalized.matches("[A-Z0-9]{7,10}")) {
-            throw new InvalidRequestException("Placa deve conter de 7 a 10 letras ou números");
-
+        if (plate == null || !plate.trim().matches("(?i)[a-z0-9]{3}-?[a-z0-9]{4,7}")) {
+            throw new InvalidRequestException("Placa deve conter de 7 a 10 letras ou números, com hífen opcional após o terceiro caractere");
         }
-        return normalized;
+        return plate.trim().replace("-", "").toUpperCase(Locale.ROOT);
+    }
+
+    private void validateRegistration(String model, int capacity, String usageType, long odometerKm) {
+        if (model == null || model.isBlank() || model.trim().length() > 150) {
+            throw new InvalidRequestException("Informe o modelo com até 150 caracteres");
+        }
+        if (usageType == null || usageType.isBlank() || usageType.trim().length() > 50) {
+            throw new InvalidRequestException("Informe o tipo de uso com até 50 caracteres");
+        }
+        if (capacity <= 0) throw new InvalidRequestException("A capacidade deve ser maior que zero");
+        if (odometerKm < 0) throw new InvalidRequestException("A quilometragem atual não pode ser negativa");
+    }
+
+    private Vehicle lock(UUID id) {
+        Vehicle vehicle = vehicles.lockById(id).orElseThrow(() -> new ResourceNotFoundException("Veículo", id));
+        // The DTO is built after this transaction. Initialize the optional sector here.
+        if (vehicle.getSector() != null) vehicle.getSector().getName();
+        return vehicle;
+    }
+
+    private Vehicle save(Vehicle vehicle) {
+        try {
+            return vehicles.saveAndFlush(vehicle);
+        } catch (DataIntegrityViolationException exception) {
+            for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+                if (cause instanceof org.hibernate.exception.ConstraintViolationException violation
+                        && "ux_vehicles_plate_normalized".equals(violation.getConstraintName())) {
+                    throw new ConflictException("Já existe um veículo com esta placa");
+                }
+            }
+            throw exception;
+        }
     }
 }

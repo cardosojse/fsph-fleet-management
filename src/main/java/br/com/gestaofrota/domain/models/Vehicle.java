@@ -123,12 +123,12 @@ public class Vehicle {
     }
 
     public void update(Sector sector, String plate, String model, int capacity, String usageType, long currentOdometerKm) {
+        updateCurrentOdometerKm(currentOdometerKm);
         this.sector = sector;
         this.plate = plate;
         this.model = model;
         this.capacity = capacity;
         this.usageType = usageType;
-        this.currentOdometerKm = currentOdometerKm;
     }
 
     public void updateCurrentOdometerKm(long currentOdometerKm) {

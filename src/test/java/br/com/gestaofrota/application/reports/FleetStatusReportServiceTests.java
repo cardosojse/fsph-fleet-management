@@ -42,7 +42,7 @@ class FleetStatusReportServiceTests {
     }
 
     private VehicleResponse vehicle(boolean active, boolean maintenance, boolean available) {
-        return new VehicleResponse(UUID.randomUUID(), null, "SVO0001", "Teste", 4, "Teste", 0,
+        return new VehicleResponse(UUID.randomUUID(), null, null, "SVO0001", "Teste", 4, "Teste", 0,
                 active, maintenance, available, Instant.EPOCH, Instant.EPOCH);
     }
 }

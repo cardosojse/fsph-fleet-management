@@ -34,6 +34,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -160,5 +161,37 @@ class FleetControllerAuthorizationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void driverUpdateRequiresWritePermissionAndValidProfile() throws Exception {
+        String body = """
+                {"name":"Motorista", "email":"driver@example.com", "sectorId":"%s"}
+                """.formatted(UUID.randomUUID());
+        mockMvc.perform(put("/api/v1/drivers/" + UUID.randomUUID())
+                        .with(user("consulta").authorities(() -> "DRIVERS_READ"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/v1/drivers/" + UUID.randomUUID())
+                        .with(user("gestor").authorities(() -> "DRIVERS_WRITE"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/v1/drivers/" + UUID.randomUUID())
+                        .with(user("administrador").authorities(() -> "DRIVERS_WRITE", () -> "USERS_WRITE"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void explicitDriverFiltersResolveWithoutAmbiguousMappings() throws Exception {
+        when(drivers.findByActive(true)).thenReturn(List.of());
+        when(drivers.findByRole(UserRole.MOTORISTA)).thenReturn(List.of());
+        UUID sectorId = UUID.randomUUID();
+        when(drivers.findBySectorId(sectorId)).thenReturn(List.of());
+        for (String path : List.of("/find/active/true", "/find/role/MOTORISTA", "/find/sector/" + sectorId)) {
+            mockMvc.perform(get("/api/v1/drivers" + path)
+                            .with(user("consulta").authorities(() -> "DRIVERS_READ")))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$").isArray());
+        }
     }
 }

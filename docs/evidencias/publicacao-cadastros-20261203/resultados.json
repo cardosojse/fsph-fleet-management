@@ -1,0 +1,43 @@
+﻿{
+    "date":  "2026-12-03",
+    "timezone":  "America/Fortaleza",
+    "backend":  {
+                    "tests":  384,
+                    "classes":  75,
+                    "failures":  0,
+                    "errors":  0,
+                    "skipped":  0,
+                    "command":  "mvnw.cmd -B package"
+                },
+    "frontend":  {
+                     "tests":  349,
+                     "files":  47,
+                     "failures":  0,
+                     "command":  "node node_modules/vitest/vitest.mjs run --maxWorkers=2"
+                 },
+    "ui":  {
+               "passed":  39,
+               "failed":  0,
+               "skipped":  15,
+               "command":  "playwright test --workers=2"
+           },
+    "realLocalE2e":  {
+                         "driversDocumentsPassed":  2,
+                         "vehiclesPassed":  2,
+                         "failed":  0,
+                         "restartPersistenceVerified":  true
+                     },
+    "quality":  {
+                    "lint":  "passed",
+                    "typecheck":  "passed",
+                    "build":  "passed",
+                    "format":  "passed"
+                },
+    "runtime":  {
+                    "java":  "21.0.12.1",
+                    "node":  "24.23.0",
+                    "postgres":  "18.4",
+                    "externalDatabaseUsed":  false
+                },
+    "deployExecuted":  false
+}

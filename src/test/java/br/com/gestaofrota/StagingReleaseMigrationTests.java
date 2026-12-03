@@ -17,9 +17,9 @@ class StagingReleaseMigrationTests extends PostgresIntegrationTest {
     void migratesAnEmptyDatabaseWithoutDuplicateVersions() {
         String schema = schema();
         Flyway release = flyway(schema, null);
-        assertThat(release.migrate().migrationsExecuted).isEqualTo(29); // Published history has no V11.
+        assertThat(release.migrate().migrationsExecuted).isEqualTo(31); // No V11; V31 is reserved for a separate fleet import.
         release.validate();
-        assertThat(release.info().current().getVersion().toString()).isEqualTo("30");
+        assertThat(release.info().current().getVersion().toString()).isEqualTo("33");
     }
 
     @Test
@@ -46,9 +46,9 @@ class StagingReleaseMigrationTests extends PostgresIntegrationTest {
         var permissions = jdbc.queryForList("SELECT role, permission FROM role_permissions ORDER BY role, permission");
 
         Flyway release = flyway(schema, null);
-        assertThat(release.migrate().migrationsExecuted).isEqualTo(5);
+        assertThat(release.migrate().migrationsExecuted).isEqualTo(7);
         release.validate();
-        assertThat(release.info().current().getVersion().toString()).isEqualTo("30");
+        assertThat(release.info().current().getVersion().toString()).isEqualTo("33");
         for (String table : tables) assertThat(rows(jdbc, table)).as(table).isEqualTo(rows.get(table));
         assertThat(jdbc.queryForList("SELECT version, script, checksum, success FROM flyway_schema_history WHERE version IS NULL OR version::int <= 25 ORDER BY installed_rank"))
                 .isEqualTo(history);
@@ -64,7 +64,9 @@ class StagingReleaseMigrationTests extends PostgresIntegrationTest {
     }
 
     private Object rows(JdbcTemplate jdbc, String table) {
-        return jdbc.queryForList("SELECT to_jsonb(t)::text AS row FROM " + table + " t ORDER BY id");
+        String existingColumns = table.equals("drivers")
+                ? "(to_jsonb(t) - 'cpf' - 'phone' - 'employee_number')" : "to_jsonb(t)";
+        return jdbc.queryForList("SELECT " + existingColumns + "::text AS row FROM " + table + " t ORDER BY id");
     }
 
     private String schema() { return "release_" + UUID.randomUUID().toString().replace("-", ""); }

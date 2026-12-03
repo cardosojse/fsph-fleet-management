@@ -30,14 +30,28 @@ public interface DriverRepository
 
     boolean existsByUserId(UUID userId);
 
+    boolean existsByCpf(String cpf);
+
+    boolean existsByCpfAndIdNot(String cpf, UUID id);
+
+    boolean existsByEmployeeNumberIgnoreCase(String employeeNumber);
+
+    boolean existsByEmployeeNumberIgnoreCaseAndIdNot(String employeeNumber, UUID id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select driver from Driver driver where driver.id = :id")
     Optional<Driver> lockById(@Param("id") UUID id);
 
+    @EntityGraph(attributePaths = {"user", "user.sector"})
     List<Driver> findByActive(boolean active);
 
+    @EntityGraph(attributePaths = {"user", "user.sector"})
     List<Driver> findByUser_Role(UserRole role);
 
+    @EntityGraph(attributePaths = {"user", "user.sector"})
     List<Driver> findByUser_Sector(Sector sector);
+
+    @EntityGraph(attributePaths = {"user", "user.sector"})
+    List<Driver> findByUser_SectorId(UUID sectorId);
 
 }

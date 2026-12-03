@@ -32,17 +32,20 @@ public class TripService implements OpenTripGuard {
     private final VehicleRepository vehicles;
     private final DriverRepository drivers;
     private final Optional<TripVehicleAuthorization> authorization;
+    private final MaintenanceAvailabilityGuard maintenanceGuard;
 
     public TripService(
             TripRepository trips,
             VehicleRepository vehicles,
             DriverRepository drivers,
-            Optional<TripVehicleAuthorization> authorization
+            Optional<TripVehicleAuthorization> authorization,
+            MaintenanceAvailabilityGuard maintenanceGuard
     ) {
         this.trips = trips;
         this.vehicles = vehicles;
         this.drivers = drivers;
         this.authorization = authorization;
+        this.maintenanceGuard = maintenanceGuard;
     }
 
     @Transactional
@@ -51,6 +54,7 @@ public class TripService implements OpenTripGuard {
         if (!vehicle.isActive()) {
             throw new ConflictException("Veículo inativo não pode iniciar viagem");
         }
+        maintenanceGuard.assertVehicleAvailableForAllocation(vehicleId);
 
         Driver driver = findDriver(authenticatedUserId);
         if (!driver.isActive()) {

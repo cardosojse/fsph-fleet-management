@@ -1,6 +1,8 @@
 package br.com.gestaofrota.application.services;
 
 import br.com.gestaofrota.domain.exceptions.AssignmentProviderUnavailableException;
+import br.com.gestaofrota.domain.exceptions.ConflictException;
+import br.com.gestaofrota.domain.exceptions.InvalidRequestException;
 import br.com.gestaofrota.domain.models.Driver;
 import br.com.gestaofrota.domain.models.Vehicle;
 import br.com.gestaofrota.infra.repositories.DriverRepository;
@@ -11,6 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.hibernate.exception.ConstraintViolationException;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -68,5 +73,64 @@ class VehicleServiceTests {
         when(driver.isActive()).thenReturn(true);
         assertThrows(AssignmentProviderUnavailableException.class, () -> service.assignedToUser(userId));
         verifyNoInteractions(assignments, vehicles);
+    }
+
+    @Test
+    void validatesRegistrationEvenWhenCalledOutsideTheHttpController() {
+        assertThrows(InvalidRequestException.class, () -> service.create(null, null, "Van", 8, "Transporte", 0));
+        assertThrows(InvalidRequestException.class, () -> service.create(null, "ABC1234", null, 8, "Transporte", 0));
+        assertThrows(InvalidRequestException.class, () -> service.create(null, "ABC1234", " ", 8, "Transporte", 0));
+        assertThrows(InvalidRequestException.class, () -> service.create(null, "ABC1234", "Van", 0, "Transporte", 0));
+        assertThrows(InvalidRequestException.class, () -> service.create(null, "ABC1234", "Van", 8, " ", 0));
+        assertThrows(InvalidRequestException.class, () -> service.create(null, "ABC1234", "Van", 8, "Transporte", -1));
+        assertThrows(InvalidRequestException.class, () -> service.create(null, "A-BC1234", "Van", 8, "Transporte", 0));
+        assertThrows(InvalidRequestException.class, () -> service.create(null, "ABC--1234", "Van", 8, "Transporte", 0));
+        verifyNoInteractions(vehicles, sectors);
+    }
+
+    @Test
+    void mapsConcurrentUniquePlateViolationToTheSameFriendlyConflict() {
+        when(vehicles.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("duplicate",
+                new ConstraintViolationException("duplicate", new SQLException("duplicate", "23505"),
+                        "ux_vehicles_plate_normalized")));
+
+        ConflictException conflict = assertThrows(ConflictException.class,
+                () -> service.create(null, " abc-1234 ", " Van ", 8, " Transporte ", 0));
+
+        assertEquals("Já existe um veículo com esta placa", conflict.getMessage());
+        verify(vehicles).existsByPlateIgnoreCase("ABC1234");
+    }
+
+    @Test
+    void doesNotMisreportOtherDatabaseConflictsAsDuplicatePlates() {
+        DataIntegrityViolationException failure = new DataIntegrityViolationException("another constraint");
+        when(vehicles.saveAndFlush(any())).thenThrow(failure);
+        assertSame(failure, assertThrows(DataIntegrityViolationException.class,
+                () -> service.create(null, "ABC1234", "Van", 8, "Transporte", 0)));
+    }
+
+    @Test
+    void locksVehicleBeforeChangingOperationalStateAndNeverDeletesHistory() {
+        Vehicle vehicle = new Vehicle(null, "ABC1234", "Van", 8, "Transporte", 200);
+        UUID id = UUID.randomUUID();
+        when(vehicles.lockById(id)).thenReturn(Optional.of(vehicle));
+
+        service.deactivate(id);
+
+        assertFalse(vehicle.isActive());
+        assertFalse(vehicle.isAvailableForAllocation());
+        verify(vehicles).lockById(id);
+        verifyNoMoreInteractions(vehicles);
+    }
+
+    @Test
+    void entityUpdateCannotBypassOdometerMonotonicityOrPartiallyChangeProfile() {
+        Vehicle vehicle = new Vehicle(null, "ABC1234", "Van", 8, "Transporte", 200);
+
+        assertThrows(ConflictException.class,
+                () -> vehicle.update(null, "DEF5678", "Outro", 5, "Administrativo", 199));
+
+        assertEquals("ABC1234", vehicle.getPlate());
+        assertEquals(200, vehicle.getCurrentOdometerKm());
     }
 }

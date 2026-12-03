@@ -15,9 +15,15 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.Set;
 
 @Service
 public class DriverLicenseService {
+
+    private static final Set<String> CATEGORIES = Set.of("A", "B", "C", "D", "E", "AB", "AC", "AD", "AE", "ACC");
 
     private final DriverRepository drivers;
     private final DriverLicenseRepository licenses;
@@ -44,9 +50,31 @@ public class DriverLicenseService {
                 );
     }
 
+    @Transactional(readOnly = true)
+    public DriverLicense current(UUID driverId) {
+        return licenses.findByDriverIdAndStatus(driverId, RecordStatus.ACTIVE).orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, DriverLicense> currentByDriver(List<UUID> driverIds) {
+        if (driverIds.isEmpty()) return Map.of();
+        return licenses.findByDriverIdInAndStatus(driverIds, RecordStatus.ACTIVE).stream()
+                .collect(Collectors.toMap(license -> license.getDriver().getId(), Function.identity()));
+    }
+
     @Transactional
     public DriverLicense register(UUID driverId, String number, String category, LocalDate issuedOn, LocalDate expiresOn) {
-        if (issuedOn.isAfter(expiresOn)) {
+        if (expiresOn == null) {
+            throw new InvalidRequestException("Informe a validade da CNH");
+        }
+        if (number == null || number.isBlank() || number.trim().length() > 30) {
+            throw new InvalidRequestException("Informe o número da CNH, com até 30 caracteres");
+        }
+        String normalizedCategory = category == null ? "" : category.trim().toUpperCase(Locale.ROOT);
+        if (!CATEGORIES.contains(normalizedCategory)) {
+            throw new InvalidRequestException("Categoria de CNH inválida. Utilize A, B, C, D, E, AB, AC, AD, AE ou ACC");
+        }
+        if (issuedOn != null && issuedOn.isAfter(expiresOn)) {
             throw new InvalidRequestException("Emissão não pode ser posterior à validade");
         }
 
@@ -75,7 +103,7 @@ public class DriverLicenseService {
         return licenses.save(new DriverLicense(
                 driver,
                 normalizedNumber,
-                category.trim().toUpperCase(Locale.ROOT),
+                normalizedCategory,
                 issuedOn,
                 expiresOn)
         );

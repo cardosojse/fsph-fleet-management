@@ -25,15 +25,18 @@ public class RouteService {
     private final VehicleRepository vehicles;
     private final DriverRepository drivers;
     private final UserRepository users;
+    private final MaintenanceAvailabilityGuard maintenanceGuard;
 
     public RouteService(RouteRepository routes, RouteStopRepository stops, TransportRepository transports,
-                        VehicleRepository vehicles, DriverRepository drivers, UserRepository users) {
+                        VehicleRepository vehicles, DriverRepository drivers, UserRepository users,
+                        MaintenanceAvailabilityGuard maintenanceGuard) {
         this.routes = routes;
         this.stops = stops;
         this.transports = transports;
         this.vehicles = vehicles;
         this.drivers = drivers;
         this.users = users;
+        this.maintenanceGuard = maintenanceGuard;
     }
 
     @Transactional
@@ -231,6 +234,7 @@ public class RouteService {
     }
 
     private void requireActiveResources(Vehicle vehicle, Driver driver) {
+        maintenanceGuard.assertVehicleAvailableForAllocation(vehicle.getId());
         if (!vehicle.isActive() || !driver.isActive() || !driver.getUser().isActive()
                 || driver.getUser().getRole() != UserRole.MOTORISTA) {
             throw new ConflictException("Veículo e motorista devem estar ativos e o usuário deve possuir perfil MOTORISTA");

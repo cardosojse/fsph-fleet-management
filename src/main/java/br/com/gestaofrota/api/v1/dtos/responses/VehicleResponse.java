@@ -7,6 +7,7 @@ import java.util.UUID;
 public record VehicleResponse(
         UUID id,
         UUID sectorId,
+        String sectorName,
         String plate,
         String model,
         int capacity,
@@ -22,6 +23,7 @@ public record VehicleResponse(
         return new VehicleResponse(
                 vehicle.getId(),
                 vehicle.getSector() == null ? null : vehicle.getSector().getId(),
+                vehicle.getSector() == null ? null : vehicle.getSector().getName(),
                 vehicle.getPlate(),
                 vehicle.getModel(),
                 vehicle.getCapacity(),

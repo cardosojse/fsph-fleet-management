@@ -25,7 +25,7 @@ public class DriverLicense {
     @Column(nullable = false, length = 10)
     private String category;
 
-    @Column(name = "issued_on", nullable = false)
+    @Column(name = "issued_on")
     private LocalDate issuedOn;
 
     @Column(name = "expires_on", nullable = false)

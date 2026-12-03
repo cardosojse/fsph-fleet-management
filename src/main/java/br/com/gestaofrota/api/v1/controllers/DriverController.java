@@ -2,14 +2,14 @@ package br.com.gestaofrota.api.v1.controllers;
 
 import br.com.gestaofrota.api.v1.dtos.requests.CreateDriverRequest;
 import br.com.gestaofrota.api.v1.dtos.requests.RegisterDriverLicenseRequest;
+import br.com.gestaofrota.api.v1.dtos.requests.UpdateDriverRequest;
 import br.com.gestaofrota.api.v1.dtos.responses.DriverLicenseResponse;
 import br.com.gestaofrota.api.v1.dtos.responses.DriverResponse;
 import br.com.gestaofrota.application.services.DriverLicenseService;
 import br.com.gestaofrota.application.services.DriverService;
-import br.com.gestaofrota.domain.enums.DriverStatus;
 import br.com.gestaofrota.domain.enums.UserRole;
 import br.com.gestaofrota.domain.models.Driver;
-import br.com.gestaofrota.domain.models.Sector;
+import br.com.gestaofrota.domain.models.DriverLicense;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/drivers")
@@ -34,13 +35,13 @@ public class DriverController {
     @GetMapping
     @PreAuthorize("hasAuthority('DRIVERS_READ')")
     public List<DriverResponse> list() {
-        return drivers.list().stream().map(DriverResponse::from).toList();
+        return responses(drivers.list());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('DRIVERS_READ')")
     public DriverResponse find(@PathVariable UUID id) {
-        return DriverResponse.from(drivers.find(id));
+        return DriverResponse.from(drivers.find(id), licenses.current(id));
     }
 
     @PostMapping
@@ -48,6 +49,12 @@ public class DriverController {
     public ResponseEntity<DriverResponse> create(@Valid @RequestBody CreateDriverRequest request) {
         DriverResponse result = DriverResponse.from(drivers.create(request.userId()));
         return ResponseEntity.created(URI.create("/api/v1/drivers/" + result.id())).body(result);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('DRIVERS_WRITE') and hasAuthority('USERS_WRITE')")
+    public DriverResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateDriverRequest request) {
+        return DriverResponse.from(drivers.update(id, request), licenses.current(id));
     }
 
     @DeleteMapping("/{id}")
@@ -86,24 +93,26 @@ public class DriverController {
         return ResponseEntity.created(URI.create("/api/v1/drivers/" + id + "/licenses/" + result.id())).body(result);
     }
 
-    @GetMapping("find/{status}")
+    @GetMapping("/find/active/{active}")
     @PreAuthorize("hasAuthority('DRIVERS_READ')")
-    public List<Driver> findStatus(@PathVariable Boolean active){
-        return drivers.findByActive(active);
+    public List<DriverResponse> findStatus(@PathVariable boolean active) {
+        return responses(drivers.findByActive(active));
     }
 
-    @GetMapping("find/{role}")
+    @GetMapping("/find/role/{role}")
     @PreAuthorize("hasAuthority('DRIVERS_READ')")
-    public List<Driver> findByRole (@PathVariable UserRole role){
-        return drivers.findByRole(role);
+    public List<DriverResponse> findByRole(@PathVariable UserRole role) {
+        return responses(drivers.findByRole(role));
     }
 
-    @GetMapping("find/{sector}")
+    @GetMapping("/find/sector/{sectorId}")
     @PreAuthorize("hasAuthority('DRIVERS_READ')")
-    public List<Driver> findByRole (@PathVariable Sector sector){
-        return drivers.findBySector(sector);
+    public List<DriverResponse> findBySector(@PathVariable UUID sectorId) {
+        return responses(drivers.findBySectorId(sectorId));
     }
 
-
-
+    private List<DriverResponse> responses(List<Driver> result) {
+        Map<UUID, DriverLicense> current = licenses.currentByDriver(result.stream().map(Driver::getId).toList());
+        return result.stream().map(driver -> DriverResponse.from(driver, current.get(driver.getId()))).toList();
+    }
 }

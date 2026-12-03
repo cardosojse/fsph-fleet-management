@@ -5,6 +5,8 @@ import br.com.gestaofrota.application.services.UserService;
 import br.com.gestaofrota.application.services.VehicleService;
 import br.com.gestaofrota.application.services.VehicleDocumentService;
 import br.com.gestaofrota.application.services.DriverService;
+import br.com.gestaofrota.application.services.DriverDocumentService;
+import br.com.gestaofrota.application.services.DriverRegistrationService;
 import br.com.gestaofrota.application.services.DriverLicenseService;
 import br.com.gestaofrota.application.services.TripService;
 import br.com.gestaofrota.application.services.TripUtilizationService;
@@ -71,6 +73,12 @@ class OpenApiConfigTests {
 
     @MockitoBean
     private DriverService driverService;
+
+    @MockitoBean
+    private DriverDocumentService driverDocumentService;
+
+    @MockitoBean
+    private DriverRegistrationService driverRegistrationService;
 
     @MockitoBean
     private DriverLicenseService driverLicenseService;

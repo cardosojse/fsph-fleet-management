@@ -1,5 +1,9 @@
 # fsph-fleet-management
 
+Consulte [Cadastro de motoristas e documentos](docs/revisao-cadastro-motoristas.md),
+[Cadastro de veículos](docs/revisao-cadastro-veiculos.md) e
+[Publicação e atualização conjunta](docs/publicacao-cadastros-20261203.md).
+
 Consulte [Acompanhamento de coletas SVO](docs/coletas-svo.md) para o vínculo com a triagem, endpoints, autorização, disponibilidade, histórico e validações.
 
 Para homologação no Render com Neon, consulte [Deploy Render/Neon](docs/deploy-render-neon.md).
