@@ -37,6 +37,42 @@ class FleetImportServiceTests {
     }
 
     @Test
+    void formulasAndUnexpectedDataColumnsCannotBeSilentlyImported() throws Exception {
+        byte[] file = editWorkbook(w -> {
+            var row = w.getSheet("Veículos").createRow(1);
+            row.createCell(0).setCellValue("NVL0615"); row.createCell(1).setCellValue("Fiat Ducato");
+            row.createCell(2).setCellFormula("1+2"); row.createCell(3).setCellValue("CARGA");
+            row.createCell(4).setCellValue(0); row.createCell(8).setCellValue("Dado que seria descartado");
+            w.getSheet("Motoristas").createRow(1).createCell(4).setCellValue("Nome sem coluna de e-mail");
+        });
+        var preview = service.validate(file, actor);
+        assertFalse(preview.canImport());
+        assertTrue(preview.issues().stream().anyMatch(i -> i.error().contains("Fórmulas")));
+        assertEquals(2, preview.issues().stream().filter(i -> i.error().equals("Dado em coluna não prevista")).count());
+        verifyNoInteractions(vehicleService);
+    }
+
+    @Test
+    void excessiveRowsAndCorruptExcelProduceBlockingIssues() throws Exception {
+        byte[] tooMany = editWorkbook(w -> w.getSheet("Veículos").createRow(FleetWorkbook.MAX_ROWS_PER_SHEET + 1).createCell(0).setCellValue("NVL0615"));
+        assertTrue(service.validate(tooMany, actor).issues().stream().anyMatch(i -> i.error().equals("Limite de linhas excedido")));
+        assertFalse(service.validate(new byte[] {'P', 'K', 0, 0, 0}, actor).canImport());
+        assertFalse(service.validate(new byte[5 * 1024 * 1024 + 1], actor).canImport());
+        verifyNoInteractions(vehicleService);
+    }
+
+    @Test
+    void tamperedTokenAndChangedDatabaseBlockConfirmation() throws Exception {
+        byte[] file = validVehicle();
+        var preview = service.validate(file, actor);
+        assertFalse(service.confirm(file, actor, preview.validationToken() + "x").imported());
+        when(vehicles.existsByPlateIgnoreCase("NVL0615")).thenReturn(true);
+        assertFalse(service.confirm(file, actor, preview.validationToken()).imported());
+        verifyNoInteractions(vehicleService);
+        verify(jdbc, never()).update(anyString(), any(Object[].class));
+    }
+
+    @Test
     void emptyWorkbookIsRejectedWithoutWrites() {
         ImportPreview result = service.validate(workbook.template(), actor);
         assertFalse(result.canImport());

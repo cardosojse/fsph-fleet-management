@@ -6,11 +6,14 @@ import br.com.gestaofrota.application.reports.SvoOperationsReportService;
 import br.com.gestaofrota.application.reports.SvoFleetPanelsReportService;
 import br.com.gestaofrota.application.reports.SvoOperationsReportService.Period;
 import br.com.gestaofrota.domain.exceptions.ResourceNotFoundException;
+import br.com.gestaofrota.domain.exceptions.InvalidRequestException;
+import br.com.gestaofrota.domain.enums.UserRole;
 import br.com.gestaofrota.domain.reports.ReportData;
 import br.com.gestaofrota.domain.reports.ReportFormat;
 import br.com.gestaofrota.infra.security.models.AuthenticatedUser;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,14 +60,20 @@ public class SvoOperationsReportController {
 
     @GetMapping("/triage")
     @PreAuthorize(TRIAGE)
-    public ResponseEntity<View> triage(@AuthenticationPrincipal AuthenticatedUser user) {
-        return store("triage", user, user.permissions().contains(SVO_REQUESTS_READ) ? svo.triage(Instant.now()) : queries.triage());
+    public ResponseEntity<View> triage(@AuthenticationPrincipal AuthenticatedUser user,
+                                       @RequestParam(defaultValue = "auto") String source) {
+        boolean svoSource = useSvoSource("triage", user, source);
+        return store("triage", user, svoSource ? svo.triage(Instant.now()) : queries.triage(),
+                svoSource ? Set.of(SVO_REQUESTS_READ) : required("triage"));
     }
 
     @GetMapping("/daily-requests")
     @PreAuthorize(REQUESTS)
-    public ResponseEntity<View> daily(@AuthenticationPrincipal AuthenticatedUser user) {
-        return store("daily-requests", user, user.permissions().contains(SVO_REQUESTS_READ) ? svo.daily(Instant.now()) : queries.daily());
+    public ResponseEntity<View> daily(@AuthenticationPrincipal AuthenticatedUser user,
+                                      @RequestParam(defaultValue = "auto") String source) {
+        boolean svoSource = useSvoSource("daily-requests", user, source);
+        return store("daily-requests", user, svoSource ? svo.daily(Instant.now()) : queries.daily(),
+                svoSource ? Set.of(SVO_REQUESTS_READ) : required("daily-requests"));
     }
 
     @GetMapping("/ongoing-trips")
@@ -101,11 +110,15 @@ public class SvoOperationsReportController {
     public ResponseEntity<byte[]> download(@PathVariable String kind, @PathVariable String format,
                                             @RequestParam UUID snapshotId,
                                             @AuthenticationPrincipal AuthenticatedUser user) {
+        if (fleetAlias() && !canReadFleet(kind, user)) {
+            throw new AccessDeniedException("Sem permissão para consultar esta fonte de relatório");
+        }
         Snapshot snapshot;
         snapshot = snapshots.get(ReportRequestContext.namespace("svo-operations"), snapshotId, Snapshot.class);
         if (snapshot == null || snapshot.expired() || !snapshot.owner.equals(user.id())
                 || !Objects.equals(snapshot.sector, user.sectorId()) || !snapshot.kind.equals(kind)
-                || !user.permissions().containsAll(snapshot.required)) {
+                || !user.permissions().containsAll(snapshot.required)
+                || (snapshot.required.contains(TRIPS_READ) && user.role() == UserRole.MOTORISTA)) {
             throw new ResourceNotFoundException("Consulta de relatório", snapshotId);
         }
         boolean pdf = format.equals("pdf");
@@ -119,18 +132,45 @@ public class SvoOperationsReportController {
     }
 
     private ResponseEntity<View> store(String kind, AuthenticatedUser user, ReportData data) {
+        return store(kind, user, data, required(kind));
+    }
+
+    private ResponseEntity<View> store(String kind, AuthenticatedUser user, ReportData data, Set<Permission> permissions) {
         data = ReportRequestContext.apply(data);
         validator.validate(data, ReportFormat.PDF);
         validator.validate(data, ReportFormat.EXCEL);
         var id = UUID.randomUUID();
-        snapshots.put(ReportRequestContext.namespace("svo-operations"), id, new Snapshot(user.id(), user.sectorId(), kind, data, required(kind, user), Instant.now().plus(RETENTION)));
+        snapshots.put(ReportRequestContext.namespace("svo-operations"), id, new Snapshot(user.id(), user.sectorId(), kind, data, permissions, Instant.now().plus(RETENTION)));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new View(id, data.title(),
                 data.header().referenceAt(), data.header().referenceLabel(), data.source(), data.columns(), data.rows()));
     }
 
-    private Set<Permission> required(String kind, AuthenticatedUser user) {
-        if ((kind.equals("triage") || kind.equals("daily-requests"))
-                && user.permissions().contains(SVO_REQUESTS_READ)) return Set.of(SVO_REQUESTS_READ);
+    private boolean useSvoSource(String kind, AuthenticatedUser user, String source) {
+        if (!Set.of("auto", "fleet", "svo").contains(source)) {
+            throw new InvalidRequestException("Fonte de relatório inválida. Use auto, fleet ou svo.");
+        }
+        boolean fleetAllowed = canReadFleet(kind, user);
+        if (fleetAlias()) {
+            if (!fleetAllowed) throw new AccessDeniedException("Sem permissão para consultar esta fonte de relatório");
+            return false;
+        }
+        boolean svoSource = source.equals("svo") || (source.equals("auto") && !fleetAllowed);
+        if ((svoSource && !user.permissions().contains(SVO_REQUESTS_READ)) || (!svoSource && !fleetAllowed)) {
+            throw new AccessDeniedException("Sem permissão para consultar esta fonte de relatório");
+        }
+        return svoSource;
+    }
+
+    private boolean fleetAlias() {
+        return ReportRequestContext.namespace("svo-operations").endsWith(":fleet");
+    }
+
+    private boolean canReadFleet(String kind, AuthenticatedUser user) {
+        return user.permissions().containsAll(required(kind))
+                && (!required(kind).contains(TRIPS_READ) || user.role() != UserRole.MOTORISTA);
+    }
+
+    private Set<Permission> required(String kind) {
         return switch (kind) {
             case "triage" -> Set.of(TRIP_REQUESTS_READ, TRIPS_READ);
             case "daily-requests" -> Set.of(TRIP_REQUESTS_READ);

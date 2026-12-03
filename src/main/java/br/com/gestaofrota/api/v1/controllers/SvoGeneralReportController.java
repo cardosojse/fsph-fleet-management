@@ -6,10 +6,13 @@ import br.com.gestaofrota.application.reports.SvoGeneralReportService;
 import br.com.gestaofrota.application.reports.SvoGeneralReportService.Result;
 import br.com.gestaofrota.application.reports.SvoOperationsReportService.Period;
 import br.com.gestaofrota.domain.exceptions.ResourceNotFoundException;
+import br.com.gestaofrota.domain.exceptions.InvalidRequestException;
+import br.com.gestaofrota.domain.enums.UserRole;
 import br.com.gestaofrota.domain.reports.ReportFormat;
 import br.com.gestaofrota.infra.security.models.AuthenticatedUser;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,15 +55,26 @@ public class SvoGeneralReportController {
     @GetMapping
     public ResponseEntity<View> view(@AuthenticationPrincipal AuthenticatedUser user,
                                      @RequestParam(defaultValue = "today") Period period,
-                                     @RequestParam(required = false) UUID sectorId) {
-        var result = user.permissions().contains(Permission.SVO_REQUESTS_READ)
-                ? svo.general() : queries.query(period, sectorId);
+                                     @RequestParam(required = false) UUID sectorId,
+                                     @RequestParam(defaultValue = "auto") String source) {
+        if (!Set.of("auto", "fleet", "svo").contains(source)) {
+            throw new InvalidRequestException("Fonte de relatório inválida. Use auto, fleet ou svo.");
+        }
+        boolean legacyAllowed = user.role() != UserRole.MOTORISTA && user.permissions().containsAll(LEGACY_READ);
+        boolean svoSource = source.equals("svo") || (source.equals("auto") && !legacyAllowed);
+        if ((svoSource && !user.permissions().contains(Permission.SVO_REQUESTS_READ))
+                || (!svoSource && !legacyAllowed)) {
+            throw new AccessDeniedException("Sem permissão para consultar esta fonte de relatório");
+        }
+        // Keep the eight-panel contract used by the deployed frontend when its source permissions are present.
+        var result = svoSource ? svo.general() : queries.query(period, sectorId);
         for (var section : result.sections()) {
             validator.validate(section.data(), ReportFormat.PDF);
             validator.validate(section.data(), ReportFormat.EXCEL);
         }
         var id = UUID.randomUUID();
-        snapshots.put("svo-general", id, new Snapshot(user.id(), user.sectorId(), result, user.permissions().contains(Permission.SVO_REQUESTS_READ) ? Set.of(Permission.SVO_REQUESTS_READ) : LEGACY_READ, Instant.now().plus(RETENTION)));
+        snapshots.put("svo-general", id, new Snapshot(user.id(), user.sectorId(), result,
+                svoSource ? Set.of(Permission.SVO_REQUESTS_READ) : LEGACY_READ, Instant.now().plus(RETENTION)));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
                 new View(id, SvoGeneralReportService.TITLE, result.header().referenceAt(),
                         result.header().referenceLabel(), result.sections().stream().map(section -> {
@@ -76,7 +90,8 @@ public class SvoGeneralReportController {
         snapshot = snapshots.get("svo-general", snapshotId, Snapshot.class);
         if (snapshot == null || snapshot.expired() || !snapshot.owner.equals(user.id())
                 || !Objects.equals(snapshot.sector, user.sectorId())
-                || !user.permissions().containsAll(snapshot.required)) {
+                || !user.permissions().containsAll(snapshot.required)
+                || (snapshot.required.equals(LEGACY_READ) && user.role() == UserRole.MOTORISTA)) {
             throw new ResourceNotFoundException("Consulta de relatório", snapshotId);
         }
         boolean pdf = format.equals("pdf");

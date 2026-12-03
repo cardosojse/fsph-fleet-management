@@ -5,11 +5,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -25,9 +28,19 @@ public class ApiExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            MissingServletRequestPartException.class})
     ProblemDetail handleMalformedRequest() {
         return validationProblem();
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail handleUploadTooLarge() {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE,
+                "Cada documento deve ter no máximo 5 MB. Envie até quatro documentos por cadastro.");
+        problem.setTitle("Documento excede o limite de tamanho");
+        problem.setProperty("code", "UPLOAD_TOO_LARGE");
+        return problem;
     }
 
     private ProblemDetail validationProblem() {
@@ -49,9 +62,13 @@ public class ApiExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
-    ProblemDetail handleUploadTooLarge() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "Cada arquivo deve ter até 5 MB e o envio completo até 31 MB");
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    ProblemDetail handleConcurrencyFailure() {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Os dados foram alterados por outra operação. Atualize e tente novamente.");
+        problem.setTitle("Conflito de concorrência");
+        problem.setProperty("code", "CONCURRENT_UPDATE");
+        return problem;
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

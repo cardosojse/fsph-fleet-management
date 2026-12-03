@@ -87,7 +87,7 @@ class SvoDutyShiftServiceTests {
         Instant start = Instant.now().plus(1, ChronoUnit.HOURS);
         Instant end = start.plus(12, ChronoUnit.HOURS);
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findWithMembersById(team.getId())).thenReturn(Optional.of(team));
         when(shiftRepository.findTeamShiftsOverlapping(eq(team.getId()), any(), any(), any()))
                 .thenReturn(List.of());
         when(shiftRepository.save(any(SvoDutyShift.class))).thenAnswer(i -> {
@@ -125,7 +125,7 @@ class SvoDutyShiftServiceTests {
         Instant start = Instant.now().plus(1, ChronoUnit.HOURS);
         Instant end = start.plus(12, ChronoUnit.HOURS);
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findWithMembersById(team.getId())).thenReturn(Optional.of(team));
 
         assertThatThrownBy(() -> shiftService.create(team.getId(), null, start, end, "DIURNO", null, actor))
                 .isInstanceOf(ConflictException.class)
@@ -140,7 +140,7 @@ class SvoDutyShiftServiceTests {
 
         SvoDutyShift existing = new SvoDutyShift(team, null, start, end, "DIURNO", null);
 
-        when(teamRepository.findById(team.getId())).thenReturn(Optional.of(team));
+        when(teamRepository.findWithMembersById(team.getId())).thenReturn(Optional.of(team));
         when(shiftRepository.findTeamShiftsOverlapping(eq(team.getId()), any(), any(), any()))
                 .thenReturn(List.of(existing));
 

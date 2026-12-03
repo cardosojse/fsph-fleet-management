@@ -19,6 +19,15 @@ public class Driver {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
+    @Column(length = 11)
+    private String cpf;
+
+    @Column(length = 20)
+    private String phone;
+
+    @Column(name = "employee_number", length = 50)
+    private String employeeNumber;
+
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
@@ -53,6 +62,24 @@ public class Driver {
         return active;
     }
 
+    public String getCpf() {
+        return cpf;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public String getEmployeeNumber() {
+        return employeeNumber;
+    }
+
+    public void updateProfile(String cpf, String phone, String employeeNumber) {
+        this.cpf = cpf;
+        this.phone = phone;
+        this.employeeNumber = employeeNumber;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -63,5 +90,9 @@ public class Driver {
 
     public void deactivate() {
         this.active = false;
+    }
+
+    public void reactivate() {
+        this.active = true;
     }
 }

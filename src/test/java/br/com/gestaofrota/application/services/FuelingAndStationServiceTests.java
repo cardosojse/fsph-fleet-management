@@ -7,11 +7,13 @@ import br.com.gestaofrota.domain.enums.UserRole;
 import br.com.gestaofrota.domain.exceptions.ConflictException;
 import br.com.gestaofrota.domain.exceptions.InvalidRequestException;
 import br.com.gestaofrota.domain.models.Fueling;
+import br.com.gestaofrota.domain.models.Driver;
 import br.com.gestaofrota.domain.models.PrimeFuelStation;
 import br.com.gestaofrota.domain.models.Sector;
 import br.com.gestaofrota.domain.models.User;
 import br.com.gestaofrota.domain.models.Vehicle;
 import br.com.gestaofrota.infra.repositories.FuelingRepository;
+import br.com.gestaofrota.infra.repositories.DriverRepository;
 import br.com.gestaofrota.infra.repositories.PrimeFuelStationRepository;
 import br.com.gestaofrota.infra.repositories.UserRepository;
 import br.com.gestaofrota.infra.repositories.VehicleRepository;
@@ -36,6 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 @ExtendWith(MockitoExtension.class)
 class FuelingAndStationServiceTests {
@@ -54,6 +57,12 @@ class FuelingAndStationServiceTests {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private DriverRepository driverRepository;
+
+    @Mock
+    private TripVehicleAuthorization authorization;
+
     private PrimeFuelStationService stationService;
     private FuelingService fuelingService;
 
@@ -61,7 +70,13 @@ class FuelingAndStationServiceTests {
     void setUp() {
         Clock clock = Clock.fixed(Instant.parse("2026-10-28T12:00:00Z"), ZoneOffset.UTC);
         stationService = new PrimeFuelStationService(stationRepository);
-        fuelingService = new FuelingService(fuelingRepository, stationRepository, vehicleRepository, userRepository, clock);
+        fuelingService = new FuelingService(fuelingRepository, stationRepository, vehicleRepository,
+                userRepository, driverRepository, authorization, clock);
+        lenient().when(driverRepository.findByUserId(any())).thenAnswer(invocation -> {
+            Driver driver = new Driver(userWithId("Motorista autorizado", UserRole.MOTORISTA));
+            return Optional.of(withId(driver, invocation.getArgument(0)));
+        });
+        lenient().when(authorization.isAuthorized(any(), any())).thenReturn(true);
     }
 
     @Test

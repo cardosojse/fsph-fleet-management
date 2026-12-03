@@ -223,7 +223,8 @@ public class SvoDutyShiftService {
     }
 
     private SvoTeam findTeam(UUID teamId) {
-        return teamRepository.findById(teamId)
+        // The controller serializes members after this service transaction closes.
+        return teamRepository.findWithMembersById(teamId)
                 .orElseThrow(() -> new ResourceNotFoundException("Equipe SVO", teamId));
     }
 

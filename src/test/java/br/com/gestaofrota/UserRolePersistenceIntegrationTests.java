@@ -90,6 +90,8 @@ class UserRolePersistenceIntegrationTests extends PostgresIntegrationTest {
                             Permission.TRIP_REQUESTS_MANAGE,
                             Permission.NOTIFICATIONS_READ,
                             Permission.TRIPS_READ,
+                            Permission.TRANSPORTS_READ, Permission.TRANSPORTS_REQUEST,
+                            Permission.TRANSPORTS_MANAGE, Permission.ROUTES_READ, Permission.ROUTES_MANAGE,
                             Permission.SVO_TEAMS_READ,
                             Permission.SVO_TEAMS_WRITE,
                             Permission.SVO_SHIFTS_READ,
@@ -124,6 +126,7 @@ class UserRolePersistenceIntegrationTests extends PostgresIntegrationTest {
                             Permission.SECTORS_READ,
                             Permission.TRIP_REQUESTS_WRITE,
                             Permission.NOTIFICATIONS_READ,
+                            Permission.TRANSPORTS_READ, Permission.TRANSPORTS_REQUEST,
                             Permission.SVO_REQUESTS_WRITE
                     );
                     case MOTORISTA -> Set.of(
@@ -132,11 +135,20 @@ class UserRolePersistenceIntegrationTests extends PostgresIntegrationTest {
                             Permission.FUEL_STATIONS_READ,
                             Permission.FUELINGS_WRITE,
                             Permission.NOTIFICATIONS_READ,
-                            Permission.TRIPS_WRITE
+                            Permission.TRIPS_WRITE,
+                            Permission.ROUTES_READ, Permission.ROUTES_EXECUTE
                     );
                     default -> Set.of(Permission.SECTORS_READ);
                 };
-                assertThat(rolePermissionService.find(role)).isEqualTo(expected);
+                var extended = EnumSet.copyOf(expected);
+                switch(role) {
+                    case GESTOR_FROTA -> extended.addAll(Set.of(Permission.SVO_ORDERS_READ,Permission.SVO_ORDERS_MANAGE,Permission.SVO_ORDERS_REPORT));
+                    case GESTOR_SVO -> extended.addAll(Set.of(Permission.SVO_ORDERS_READ,Permission.SVO_ORDERS_MANAGE,Permission.SVO_ORDERS_NOTES,Permission.SVO_ORDERS_REPORT));
+                    case ATENDENTE_SVO -> extended.addAll(Set.of(Permission.SVO_ORDERS_READ,Permission.SVO_ORDERS_NOTES));
+                    case MOTORISTA,EQUIPE_COLETA_SVO -> extended.addAll(Set.of(Permission.SVO_ORDERS_READ,Permission.SVO_ORDERS_EXECUTE));
+                    default -> {}
+                }
+                assertThat(rolePermissionService.find(role)).isEqualTo(extended);
             }
         }
     }

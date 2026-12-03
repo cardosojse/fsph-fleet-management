@@ -189,6 +189,7 @@ class TripPersistenceIntegrationTests extends PostgresIntegrationTest {
     @TestConfiguration(proxyBeanMethods = false)
     static class IntegrationAuthorizationConfiguration {
         @Bean
+        @org.springframework.context.annotation.Primary
         TripVehicleAuthorization integrationAuthorization() {
             return (driverId, vehicleId) -> true;
         }

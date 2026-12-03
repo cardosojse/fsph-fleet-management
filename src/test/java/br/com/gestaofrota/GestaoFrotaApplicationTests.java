@@ -9,6 +9,8 @@ import br.com.gestaofrota.application.services.UserService;
 import br.com.gestaofrota.application.services.VehicleService;
 import br.com.gestaofrota.application.services.VehicleDocumentService;
 import br.com.gestaofrota.application.services.DriverService;
+import br.com.gestaofrota.application.services.DriverDocumentService;
+import br.com.gestaofrota.application.services.DriverRegistrationService;
 import br.com.gestaofrota.application.services.TripService;
 import br.com.gestaofrota.application.services.TripUtilizationService;
 import br.com.gestaofrota.application.services.DriverLicenseService;
@@ -18,13 +20,14 @@ import br.com.gestaofrota.application.services.FuelingService;
 import br.com.gestaofrota.application.reports.FuelingReportQueryService;
 import br.com.gestaofrota.application.services.TripRequestService;
 import br.com.gestaofrota.application.services.NotificationService;
+import br.com.gestaofrota.application.services.RouteService;
+import br.com.gestaofrota.application.services.TransportService;
 import br.com.gestaofrota.application.services.AuditLogService;
 import br.com.gestaofrota.application.services.SvoTeamService;
 import br.com.gestaofrota.application.services.SvoDutyShiftService;
 import br.com.gestaofrota.application.services.FuelCardService;
 import br.com.gestaofrota.application.services.SvoDeathRequestService;
 import br.com.gestaofrota.application.imports.FleetImportService;
-import org.springframework.jdbc.core.JdbcTemplate;
 import br.com.gestaofrota.infra.repositories.RolePermissionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,11 +39,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@MockitoBean(types = {FuelingReportQueryService.class,
-        br.com.gestaofrota.application.services.DriverRegistrationService.class,
-        br.com.gestaofrota.application.services.DriverDocumentService.class,
+@MockitoBean(types = {FuelingReportQueryService.class, br.com.gestaofrota.application.services.DynamicVehicleAssignments.class,
+        br.com.gestaofrota.application.reports.ReportSnapshotStore.class,
         br.com.gestaofrota.application.reports.SvoRequestReportService.class})
 class GestaoFrotaApplicationTests {
+    @MockitoBean
+    private br.com.gestaofrota.application.services.SvoCollectionOrderService svoCollectionOrderService;
 
 	@MockitoBean
 	private AdminInitializer adminInitializer;
@@ -67,6 +71,12 @@ class GestaoFrotaApplicationTests {
 	private DriverService driverService;
 
 	@MockitoBean
+	private DriverDocumentService driverDocumentService;
+
+	@MockitoBean
+	private DriverRegistrationService driverRegistrationService;
+
+	@MockitoBean
 	private DriverLicenseService driverLicenseService;
 
 	@MockitoBean
@@ -90,6 +100,12 @@ class GestaoFrotaApplicationTests {
 	@MockitoBean
 	private NotificationService notificationService;
 
+    @MockitoBean
+	private RouteService routeService;
+
+	@MockitoBean
+	private TransportService transportService;
+
 	@MockitoBean
 	private AuditLogService auditLogService;
 
@@ -108,8 +124,6 @@ class GestaoFrotaApplicationTests {
 	@MockitoBean
 	private FleetImportService fleetImportService;
 
-	@MockitoBean
-	private JdbcTemplate jdbcTemplate;
 
 	@MockitoBean
 	private RolePermissionRepository rolePermissionRepository;

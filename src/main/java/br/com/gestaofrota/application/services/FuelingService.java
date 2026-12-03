@@ -3,14 +3,17 @@ package br.com.gestaofrota.application.services;
 import br.com.gestaofrota.api.v1.dtos.responses.FleetConsumptionReportResponse;
 import br.com.gestaofrota.api.v1.dtos.responses.VehicleConsumptionSummaryResponse;
 import br.com.gestaofrota.domain.enums.FuelType;
+import br.com.gestaofrota.domain.enums.UserRole;
 import br.com.gestaofrota.domain.exceptions.ConflictException;
 import br.com.gestaofrota.domain.exceptions.InvalidRequestException;
 import br.com.gestaofrota.domain.exceptions.ResourceNotFoundException;
+import br.com.gestaofrota.domain.exceptions.UnauthorizedAccessException;
 import br.com.gestaofrota.domain.models.Fueling;
 import br.com.gestaofrota.domain.models.PrimeFuelStation;
 import br.com.gestaofrota.domain.models.User;
 import br.com.gestaofrota.domain.models.Vehicle;
 import br.com.gestaofrota.infra.repositories.FuelingRepository;
+import br.com.gestaofrota.infra.repositories.DriverRepository;
 import br.com.gestaofrota.infra.repositories.PrimeFuelStationRepository;
 import br.com.gestaofrota.infra.repositories.UserRepository;
 import br.com.gestaofrota.infra.repositories.VehicleRepository;
@@ -37,6 +40,8 @@ public class FuelingService {
     private final PrimeFuelStationRepository stations;
     private final VehicleRepository vehicles;
     private final UserRepository users;
+    private final DriverRepository drivers;
+    private final TripVehicleAuthorization authorization;
     private final Clock clock;
 
     @Autowired
@@ -44,9 +49,11 @@ public class FuelingService {
             FuelingRepository fuelings,
             PrimeFuelStationRepository stations,
             VehicleRepository vehicles,
-            UserRepository users
+            UserRepository users,
+            DriverRepository drivers,
+            TripVehicleAuthorization authorization
     ) {
-        this(fuelings, stations, vehicles, users, Clock.systemDefaultZone());
+        this(fuelings, stations, vehicles, users, drivers, authorization, Clock.systemDefaultZone());
     }
 
     FuelingService(
@@ -54,12 +61,16 @@ public class FuelingService {
             PrimeFuelStationRepository stations,
             VehicleRepository vehicles,
             UserRepository users,
+            DriverRepository drivers,
+            TripVehicleAuthorization authorization,
             Clock clock
     ) {
         this.fuelings = fuelings;
         this.stations = stations;
         this.vehicles = vehicles;
         this.users = users;
+        this.drivers = drivers;
+        this.authorization = authorization;
         this.clock = Objects.requireNonNull(clock);
     }
 
@@ -97,6 +108,13 @@ public class FuelingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Veículo", vehicleId));
         if (!vehicle.isActive()) {
             throw new ConflictException("Veículo inativo não pode receber abastecimento");
+        }
+        if (registeredBy.getRole() == UserRole.MOTORISTA) {
+            var driver = drivers.findByUserId(authenticatedUserId)
+                    .orElseThrow(UnauthorizedAccessException::new);
+            if (!driver.isActive() || !authorization.isAuthorized(driver.getId(), vehicleId)) {
+                throw new UnauthorizedAccessException();
+            }
         }
         if (odometerKm < vehicle.getCurrentOdometerKm()) {
             throw new ConflictException("A quilometragem do abastecimento não pode ser menor que a atual do veículo");

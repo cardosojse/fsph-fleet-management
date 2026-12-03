@@ -45,6 +45,14 @@ public class FleetImportService {
         return inspect(file, actorId);
     }
 
+    @Transactional(readOnly = true)
+    public List<ImportRun> list() {
+        return jdbc.query("SELECT id, file_sha256, actor_user_id, imported_at, vehicle_count, driver_count, supplier_count, link_count FROM fleet_import_runs ORDER BY imported_at DESC LIMIT 100",
+                (rs, row) -> new ImportRun(rs.getObject("id", UUID.class), rs.getString("file_sha256"),
+                        rs.getObject("actor_user_id", UUID.class), rs.getTimestamp("imported_at").toInstant(),
+                        rs.getInt("vehicle_count"), rs.getInt("driver_count"), rs.getInt("supplier_count"), rs.getInt("link_count")));
+    }
+
     private ImportPreview inspect(byte[] file, UUID actorId) {
         if (file == null || file.length == 0 || file.length > MAX_FILE_BYTES || !isXlsx(file)) {
             return new ImportPreview(null, false, 0, 0, 0, 0, 1,

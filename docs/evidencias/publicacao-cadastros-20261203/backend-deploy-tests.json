@@ -1,0 +1,562 @@
+﻿[
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.AdminCrudAuthorizationTests",
+        "tests":  8,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.AuditLogControllerAuthorizationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.AuthControllerTests",
+        "tests":  9,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.DriverDocumentControllerAuthorizationTests",
+        "tests":  4,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.FleetControllerAuthorizationTests",
+        "tests":  7,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.FleetImportControllerAuthorizationTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.FuelCardControllerAuthorizationTests",
+        "tests":  6,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.FuelingControllerAuthorizationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.FuelingReportControllerTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.LogoutIntegrationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.MaintenanceControllerAuthorizationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.SvoDeathRequestControllerAuthorizationTests",
+        "tests":  7,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.SvoDutyShiftControllerAuthorizationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.SvoTeamControllerAuthorizationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.TripControllerTests",
+        "tests":  5,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.controllers.TripRequestControllerAuthorizationTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.dtos.DriverRegistrationRequestSecurityTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.dtos.responses.RouteResponseTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.dtos.responses.UserResponseTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.dtos.VehicleRequestDeserializationTests",
+        "tests":  8,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.api.v1.errors.ReportErrorHandlingTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.imports.FleetImportServiceTests",
+        "tests":  10,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.reports.FleetStatusReportServiceTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.reports.FuelingReportQueryServiceTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.reports.FuelingReportTests",
+        "tests":  11,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.reports.ReportGenerationTests",
+        "tests":  8,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.reports.ReportRobustnessTests",
+        "tests":  14,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.reports.SvoOperationsReportServiceTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.AuditLogServiceTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.AuthServiceTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.DriverDocumentServiceTests",
+        "tests":  19,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.DriverServiceTests",
+        "tests":  8,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.FuelCardServiceTests",
+        "tests":  9,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.FuelingAndStationServiceTests",
+        "tests":  5,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.MaintenanceServiceTests",
+        "tests":  7,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.RouteServiceTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.SectorServiceTests",
+        "tests":  4,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.SvoDeathRequestServiceTests",
+        "tests":  8,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.SvoDutyShiftServiceTests",
+        "tests":  9,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.SvoTeamServiceTests",
+        "tests":  6,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.TripRequestAndNotificationServiceTests",
+        "tests":  5,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.TripServiceTests",
+        "tests":  19,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.TripUtilizationServiceTests",
+        "tests":  6,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.UserServiceTests",
+        "tests":  9,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.application.services.VehicleServiceTests",
+        "tests":  7,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.domain.models.RouteScheduleTests",
+        "tests":  10,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.domain.models.TripTests",
+        "tests":  9,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.DriverDocumentIntegrationTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.DriverProfileIntegrationTests",
+        "tests":  4,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.DriverRegistrationIntegrationTests",
+        "tests":  5,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.DriverUpgradeMigrationTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.DynamicVehicleAssignmentsIntegrationTests",
+        "tests":  10,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.FleetFoundationIntegrationTests",
+        "tests":  7,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.FleetImportIntegrationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.FleetImportMigrationTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.FleetStatusReportIntegrationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.FuelingAndStationIntegrationTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.FuelingReportIntegrationTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.GestaoFrotaApplicationTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.infra.config.OpenApiConfigTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.infra.security.jwt.JwtAuthenticationFilterTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.infra.security.jwt.JwtServiceTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.infra.security.jwt.RevokedTokenServiceTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.infra.security.services.CustomUserDetailsServiceTests",
+        "tests":  10,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.infra.startup.AdminInitializerTests",
+        "tests":  4,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.infra.startup.StagingDemoInitializerTests",
+        "tests":  19,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.MaintenanceIntegrationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.ReleasedModuleHttpIntegrationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.StagingReleaseMigrationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.SvoCollectionOrderIntegrationTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.SvoDutyShiftSerializationIntegrationTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.SvoFleetPanelsReportIntegrationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.SvoGeneralReportIntegrationTests",
+        "tests":  3,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.SvoOperationsReportIntegrationTests",
+        "tests":  2,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.TransportRouteIntegrationTests",
+        "tests":  14,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.TripHistoryIntegrationTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.TripPersistenceIntegrationTests",
+        "tests":  5,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.TripRequestIntegrationTests",
+        "tests":  1,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.UserRolePersistenceIntegrationTests",
+        "tests":  7,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    },
+    {
+        "name":  "br.com.gestaofrota.VehicleRegistrationIntegrationTests",
+        "tests":  8,
+        "failures":  0,
+        "errors":  0,
+        "skipped":  0
+    }
+]

@@ -17,6 +17,8 @@ public interface DriverLicenseRepository extends JpaRepository<DriverLicense, UU
 
     Optional<DriverLicense> findByDriverIdAndStatus(UUID driverId, RecordStatus status);
 
+    List<DriverLicense> findByDriverIdInAndStatus(List<UUID> driverIds, RecordStatus status);
+
     @EntityGraph(attributePaths = {"driver", "driver.user", "driver.user.sector"})
     List<DriverLicense> findByStatus(RecordStatus status);
 

@@ -8,18 +8,24 @@ import br.com.gestaofrota.domain.enums.FuelType;
 import br.com.gestaofrota.domain.enums.UserRole;
 import br.com.gestaofrota.domain.exceptions.ConflictException;
 import br.com.gestaofrota.domain.models.Fueling;
+import br.com.gestaofrota.domain.models.Driver;
+import br.com.gestaofrota.domain.models.Route;
+import br.com.gestaofrota.domain.models.RouteSchedule;
 import br.com.gestaofrota.domain.models.PrimeFuelStation;
 import br.com.gestaofrota.domain.models.Sector;
 import br.com.gestaofrota.domain.models.User;
 import br.com.gestaofrota.domain.models.Vehicle;
 import br.com.gestaofrota.infra.repositories.SectorRepository;
 import br.com.gestaofrota.infra.repositories.UserRepository;
+import br.com.gestaofrota.infra.repositories.DriverRepository;
+import br.com.gestaofrota.infra.repositories.RouteRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -45,6 +51,12 @@ class FuelingAndStationIntegrationTests extends PostgresIntegrationTest {
     @Autowired
     private FuelingService fuelings;
 
+    @Autowired
+    private DriverRepository drivers;
+
+    @Autowired
+    private RouteRepository routes;
+
     @Test
     void managesPrimeStationsTracksVehicleConsumptionAndTriggersOutOfPatternAlert() {
         Sector sector = sectors.save(new Sector("Operações " + UUID.randomUUID()));
@@ -56,6 +68,9 @@ class FuelingAndStationIntegrationTests extends PostgresIntegrationTest {
                 UserRole.MOTORISTA
         ));
         Vehicle vehicle = vehicles.create(sector.getId(), randomPlate(), "Duster", 5, "Fiscalização", 20_000L);
+        Driver driver = drivers.save(new Driver(motorist));
+        routes.saveAndFlush(new Route(vehicle, driver, motorist,
+                RouteSchedule.resolve(Instant.now(), 60, null)));
 
         String cnpj = randomCnpj();
         PrimeFuelStation station = stations.create(

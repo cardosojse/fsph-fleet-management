@@ -60,6 +60,14 @@ class FleetFoundationIntegrationTests extends PostgresIntegrationTest {
                 null, saved.getPlate(), "Van", 8, "SVO", 999L, 2025, "FLEX", "Carro", null)))
                 .isInstanceOf(ConflictException.class);
         assertThat(vehicles.find(saved.getId()).getYear()).isEqualTo(2024);
+        vehicles.update(saved.getId(), new br.com.gestaofrota.api.v1.dtos.requests.UpdateVehicleRequest(
+                null, saved.getPlate(), "Van atualizada", 8, "SVO", 1100L, null, null, null, null));
+        var updated = vehicles.find(saved.getId());
+        assertThat(updated.getYear()).isEqualTo(2024);
+        assertThat(updated.getFuelType()).isEqualTo("DIESEL");
+        assertThat(updated.getCategory()).isEqualTo("Van");
+        assertThat(updated.getNotes()).isEqualTo("Veículo de apoio");
+        assertThat(updated.getCurrentOdometerKm()).isEqualTo(1100L);
     }
 
     @Test

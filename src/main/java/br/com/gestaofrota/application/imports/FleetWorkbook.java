@@ -11,6 +11,7 @@ import java.util.*;
 
 @Component
 public class FleetWorkbook {
+    public static final int MAX_ROWS_PER_SHEET = 2000;
     public static final Map<String, List<String>> HEADERS = Map.of(
             "Veículos", List.of("Placa *", "Modelo *", "Capacidade total de assentos *", "Tipo de uso *", "Hodômetro km *", "Setor"),
             "Motoristas", List.of("E-mail do usuário *", "Nome para conferência"),
@@ -49,6 +50,10 @@ public class FleetWorkbook {
                     }
                 }
                 if (!validHeader) continue;
+                if (sheet.getLastRowNum() > MAX_ROWS_PER_SHEET) {
+                    issues.add(issue(name, MAX_ROWS_PER_SHEET + 2, "Linhas", "", "Limite de linhas excedido", "Envie no máximo " + MAX_ROWS_PER_SHEET + " registros por aba."));
+                    continue;
+                }
                 int lastDataRow = 0;
                 for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                     if (hasValues(sheet.getRow(i), expected.size(), formatter)) lastDataRow = i;
@@ -60,6 +65,11 @@ public class FleetWorkbook {
                         continue;
                     }
                     Map<String, String> values = new LinkedHashMap<>();
+                    for (Cell source : row) {
+                        if (source.getColumnIndex() >= expected.size() && !formatter.formatCellValue(source).isBlank()) {
+                            issues.add(issue(name, i + 1, "Coluna adicional", formatter.formatCellValue(source), "Dado em coluna não prevista", "Use apenas as colunas do modelo; nenhum dado adicional será importado."));
+                        }
+                    }
                     for (int col = 0; col < expected.size(); col++) {
                         Cell source = row == null ? null : row.getCell(col);
                         if (source != null && source.getCellType() == CellType.FORMULA) {
@@ -132,7 +142,8 @@ public class FleetWorkbook {
     }
 
     private static boolean hasValues(Row row, int count, DataFormatter formatter) {
-        for (int i = 0; i < count; i++) if (!cell(row, i, formatter).isBlank()) return true;
+        if (row == null) return false;
+        for (Cell source : row) if (!formatter.formatCellValue(source).isBlank()) return true;
         return false;
     }
 

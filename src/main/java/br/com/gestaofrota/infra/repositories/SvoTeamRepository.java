@@ -1,6 +1,7 @@
 package br.com.gestaofrota.infra.repositories;
 
 import br.com.gestaofrota.domain.models.SvoTeam;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,8 +12,10 @@ import java.util.UUID;
 
 public interface SvoTeamRepository extends JpaRepository<SvoTeam, UUID> {
 
+    @EntityGraph(attributePaths = {"members", "members.user"})
     List<SvoTeam> findAllByOrderByNameAsc();
 
+    @EntityGraph(attributePaths = {"members", "members.user"})
     List<SvoTeam> findByActiveTrueOrderByNameAsc();
 
     Optional<SvoTeam> findByNameIgnoreCase(String name);

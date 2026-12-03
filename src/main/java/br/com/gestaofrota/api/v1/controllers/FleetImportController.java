@@ -7,10 +7,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.*;
 
 @RestController
@@ -20,10 +18,9 @@ public class FleetImportController {
     private static final MediaType XLSX = MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     private final FleetImportService imports;
     private final FleetWorkbook workbook;
-    private final JdbcTemplate jdbc;
 
-    public FleetImportController(FleetImportService imports, FleetWorkbook workbook, JdbcTemplate jdbc) {
-        this.imports = imports; this.workbook = workbook; this.jdbc = jdbc;
+    public FleetImportController(FleetImportService imports, FleetWorkbook workbook) {
+        this.imports = imports; this.workbook = workbook;
     }
 
     @GetMapping("/template")
@@ -53,10 +50,7 @@ public class FleetImportController {
 
     @GetMapping
     public List<ImportRun> list() {
-        return jdbc.query("SELECT id, file_sha256, actor_user_id, imported_at, vehicle_count, driver_count, supplier_count, link_count FROM fleet_import_runs ORDER BY imported_at DESC LIMIT 100",
-                (rs, row) -> new ImportRun(rs.getObject("id", UUID.class), rs.getString("file_sha256"),
-                        rs.getObject("actor_user_id", UUID.class), rs.getTimestamp("imported_at").toInstant(),
-                        rs.getInt("vehicle_count"), rs.getInt("driver_count"), rs.getInt("supplier_count"), rs.getInt("link_count")));
+        return imports.list();
     }
 
     private static ResponseEntity<byte[]> download(String name, byte[] data) {
@@ -65,6 +59,4 @@ public class FleetImportController {
                 .body(data);
     }
 
-    public record ImportRun(UUID id, String fileSha256, UUID actorUserId, Instant importedAt,
-                            int vehicleCount, int driverCount, int supplierCount, int linkCount) { }
 }
