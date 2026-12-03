@@ -1,0 +1,162 @@
+﻿{
+  "date": "2026-12-03",
+  "timezone": "America/Fortaleza",
+  "backend": {
+    "repository": "cardosojse/fsph-fleet-management",
+    "commit": "990e9b28beecc93512a191ee231b95ea18655842",
+    "serviceId": "srv-dbn0cg0u01pc73fpooqg",
+    "deploymentId": "dep-dc8ugggm7kps73ebgosg",
+    "status": "live",
+    "health": "UP",
+    "tests": 410,
+    "testClasses": 80,
+    "ciRun": 47213692145
+  },
+  "frontend": {
+    "repository": "BarbosaDev01/fsph-fleet-management-web-deploy",
+    "commit": "4f7f1860811041967b8ad52c49550574ca517426",
+    "projectId": "prj_1rYgCg3ttNkG1cyavfNNqExJ2XrY",
+    "deploymentId": "dpl_ERojCU8YPC15Bs2hYbbvXFQ36UGV",
+    "status": "READY",
+    "alias": "https://fsph-fleet-web-staging.vercel.app",
+    "promoted": true,
+    "mainBundle": "index-Bf1iGs9i.js"
+  },
+  "migrations": [
+    {
+      "version": 31,
+      "checksum": -621777977,
+      "success": true
+    },
+    {
+      "version": 32,
+      "checksum": -1876695831,
+      "success": true
+    },
+    {
+      "version": 33,
+      "checksum": 1417883754,
+      "success": true
+    }
+  ],
+  "preservation": {
+    "businessTablesCompared": 11,
+    "countDifferences": 0,
+    "businessRecordsCreatedBySmoke": false
+  },
+  "api": {
+    "api": "https://fsph-fleet-api-staging.onrender.com",
+    "success": true,
+    "businessRecordsWritten": false,
+    "openApiPaths": 132,
+    "checks": [
+      {
+        "method": "GET",
+        "path": "/actuator/health",
+        "status": 200,
+        "health": "UP"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/auth/me",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/sectors",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/users",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/vehicles",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/drivers",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/trip-requests",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/transports",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/routes",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/fuelings",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/fuel-cards",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/fleet-imports",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/vehicles/{id}",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/drivers/{id}",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/drivers/{id}/licenses",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/drivers/{id}/documents",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/fleet-imports/template",
+        "status": 200,
+        "bytes": 6453
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/vehicles",
+        "authenticated": false,
+        "status": 401
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/drivers",
+        "authenticated": false,
+        "status": 401
+      }
+    ]
+  },
+  "browser": {
+    "expected": 1,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "durationMs": 48545.583999999995,
+    "mocked": false
+  }
+}

@@ -3,6 +3,8 @@
 > O deploy foi autorizado posteriormente pelo usuário. A sequência V31–V33 e os
 > patches existentes necessários ao frontend foram reunidos conforme
 > [Preparação do deploy autorizado](deploy-cadastros-preparacao-20261203.md).
+> A publicação foi concluída e validada em
+> [Deploy de motoristas, documentos e veículos](deploy-cadastros-20261203.md).
 > O restante deste documento preserva o registro da publicação Git anterior.
 
 ## Escopo e proveniência

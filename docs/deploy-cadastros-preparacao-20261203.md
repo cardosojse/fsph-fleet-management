@@ -1,5 +1,7 @@
 # Preparação do deploy autorizado — 03/12/2026
 
+> Preparação concluída. Consulte o [resultado efetivo do deploy](deploy-cadastros-20261203.md).
+
 O usuário autorizou o deploy no Render e no Vercel após a publicação dos
 cadastros. O backend parte de `bba527c3efa688ac648b5075be52d8f4eacb652c`;
 o frontend permanece em `4f7f1860811041967b8ad52c49550574ca517426`.
