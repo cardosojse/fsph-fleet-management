@@ -1,5 +1,10 @@
 # Publicação dos cadastros e preparação Render/Vercel — 03/12/2026
 
+> O deploy foi autorizado posteriormente pelo usuário. A sequência V31–V33 e os
+> patches existentes necessários ao frontend foram reunidos conforme
+> [Preparação do deploy autorizado](deploy-cadastros-preparacao-20261203.md).
+> O restante deste documento preserva o registro da publicação Git anterior.
+
 ## Escopo e proveniência
 
 As implementações existentes de motoristas, documentos privados e veículos foram

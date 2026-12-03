@@ -27,6 +27,7 @@ import br.com.gestaofrota.application.services.SvoTeamService;
 import br.com.gestaofrota.application.services.SvoDutyShiftService;
 import br.com.gestaofrota.application.services.FuelCardService;
 import br.com.gestaofrota.application.services.SvoDeathRequestService;
+import br.com.gestaofrota.application.imports.FleetImportService;
 import br.com.gestaofrota.infra.repositories.RolePermissionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +39,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@MockitoBean(types = FuelingReportQueryService.class)
+@MockitoBean(types = {FuelingReportQueryService.class, br.com.gestaofrota.application.services.DynamicVehicleAssignments.class})
 class GestaoFrotaApplicationTests {
     @MockitoBean
     private br.com.gestaofrota.application.services.SvoCollectionOrderService svoCollectionOrderService;
@@ -117,6 +118,10 @@ class GestaoFrotaApplicationTests {
 
 	@MockitoBean
 	private SvoDeathRequestService svoDeathRequestService;
+
+	@MockitoBean
+	private FleetImportService fleetImportService;
+
 
 	@MockitoBean
 	private RolePermissionRepository rolePermissionRepository;

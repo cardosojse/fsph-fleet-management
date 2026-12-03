@@ -23,6 +23,7 @@ import br.com.gestaofrota.application.services.SvoTeamService;
 import br.com.gestaofrota.application.services.SvoDutyShiftService;
 import br.com.gestaofrota.application.services.FuelCardService;
 import br.com.gestaofrota.application.services.SvoDeathRequestService;
+import br.com.gestaofrota.application.imports.FleetImportService;
 import br.com.gestaofrota.infra.repositories.RolePermissionRepository;
 import br.com.gestaofrota.infra.config.startup.AdminInitializer;
 import br.com.gestaofrota.infra.security.services.RevokedTokenService;
@@ -42,7 +43,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@MockitoBean(types = FuelingReportQueryService.class)
+@MockitoBean(types = {FuelingReportQueryService.class, br.com.gestaofrota.application.services.DynamicVehicleAssignments.class})
 class OpenApiConfigTests {
     @MockitoBean
     private br.com.gestaofrota.application.services.SvoCollectionOrderService svoCollectionOrderService;
@@ -124,6 +125,10 @@ class OpenApiConfigTests {
 
     @MockitoBean
     private SvoDeathRequestService svoDeathRequestService;
+
+    @MockitoBean
+    private FleetImportService fleetImportService;
+
 
     @MockitoBean
     private RolePermissionRepository rolePermissionRepository;

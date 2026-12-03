@@ -35,7 +35,7 @@ class DriverUpgradeMigrationTests extends PostgresIntegrationTest {
         var permissions = jdbc.queryForList("SELECT role, permission FROM role_permissions ORDER BY role, permission");
 
         Flyway upgrade = flyway(schema, null);
-        assertThat(upgrade.migrate().migrationsExecuted).isEqualTo(2);
+        assertThat(upgrade.migrate().migrationsExecuted).isEqualTo(3);
         upgrade.validate();
         assertThat(upgrade.info().current().getVersion().toString()).isEqualTo("33");
         for (String table : tables) assertThat(rows(jdbc, table)).as(table).isEqualTo(rows.get(table));
@@ -43,7 +43,7 @@ class DriverUpgradeMigrationTests extends PostgresIntegrationTest {
                 .isEqualTo(history);
         assertThat(jdbc.queryForList("SELECT role, permission FROM role_permissions ORDER BY role, permission"))
                 .isEqualTo(permissions);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE version = '31'", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE version = '31'", Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForMap("SELECT cpf, phone, employee_number FROM drivers WHERE id = ?", driver))
                 .containsEntry("cpf", null).containsEntry("phone", null).containsEntry("employee_number", null);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM driver_documents", Integer.class)).isZero();

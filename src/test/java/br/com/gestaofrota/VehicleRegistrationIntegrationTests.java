@@ -242,6 +242,11 @@ class VehicleRegistrationIntegrationTests extends PostgresIntegrationTest {
         var document = documents.register(id, VehicleDocumentType.LICENSING, "CRLV-2026", LocalDate.now().minusDays(1), LocalDate.now().plusYears(1));
         var station = stations.create("Posto historico " + UUID.randomUUID(),
                 Long.toString(ThreadLocalRandom.current().nextLong(10_000_000_000_000L, 99_999_999_999_999L)), "Aracaju", "SE", "Rua A, 1");
+        // The operational allocation authorizes this driver to register the historical fueling.
+        jdbc.update("""
+                INSERT INTO routes (id, vehicle_id, driver_id, created_by_user_id, planned_start_at, planned_duration_minutes, planned_return_at)
+                VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, 60, CURRENT_TIMESTAMP + INTERVAL '1 hour')
+                """, UUID.randomUUID(), id, driver.getId(), motorist.getId());
         var fueling = fuelings.register(motorist.getId(), id, station.getId(), LocalDate.now(), 2600,
                 new BigDecimal("10.000"), new BigDecimal("60.00"), FuelType.GASOLINE);
         UUID tripId = UUID.randomUUID();

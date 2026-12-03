@@ -2,6 +2,7 @@ package br.com.gestaofrota.infra.repositories;
 
 import br.com.gestaofrota.domain.enums.RouteStatus;
 import br.com.gestaofrota.domain.models.Route;
+import br.com.gestaofrota.domain.models.Vehicle;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +10,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import java.util.Optional;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.time.Instant;
 
@@ -23,6 +26,13 @@ public interface RouteRepository extends JpaRepository<Route, UUID>, JpaSpecific
 
     boolean existsByVehicleIdAndStatus(UUID vehicleId, RouteStatus status);
     boolean existsByDriverIdAndStatus(UUID driverId, RouteStatus status);
+
+    @Query("select distinct r.vehicle from Route r where r.driver.id = :driverId " +
+            "and r.status in :statuses and r.vehicle.active = true and r.driver.active = true " +
+            "and r.driver.user.active = true " +
+            "and r.driver.user.role = br.com.gestaofrota.domain.enums.UserRole.MOTORISTA")
+    List<Vehicle> findActiveAllocatedVehicles(@Param("driverId") UUID driverId,
+                                            @Param("statuses") Collection<RouteStatus> statuses);
 
     @Query(value = """
             SELECT EXISTS (

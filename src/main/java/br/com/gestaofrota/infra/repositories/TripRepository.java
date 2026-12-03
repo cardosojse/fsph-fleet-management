@@ -2,6 +2,7 @@ package br.com.gestaofrota.infra.repositories;
 
 import br.com.gestaofrota.domain.enums.TripStatus;
 import br.com.gestaofrota.domain.models.Trip;
+import br.com.gestaofrota.domain.models.Vehicle;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -23,6 +24,13 @@ public interface TripRepository extends JpaRepository<Trip, UUID> {
     }
 
     boolean existsByVehicleIdAndStatus(UUID vehicleId, TripStatus status);
+
+    @Query("select distinct t.vehicle from Trip t where t.driver.id = :driverId " +
+            "and t.status = :status and t.vehicle.active = true and t.driver.active = true " +
+            "and t.driver.user.active = true " +
+            "and t.driver.user.role = br.com.gestaofrota.domain.enums.UserRole.MOTORISTA")
+    List<Vehicle> findActiveAllocatedVehicles(@Param("driverId") UUID driverId,
+                                            @Param("status") TripStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select trip from Trip trip where trip.id = :id")

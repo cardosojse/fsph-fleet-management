@@ -17,7 +17,7 @@ class StagingReleaseMigrationTests extends PostgresIntegrationTest {
     void migratesAnEmptyDatabaseWithoutDuplicateVersions() {
         String schema = schema();
         Flyway release = flyway(schema, null);
-        assertThat(release.migrate().migrationsExecuted).isEqualTo(31); // No V11; V31 is reserved for a separate fleet import.
+        assertThat(release.migrate().migrationsExecuted).isEqualTo(32); // Published history has no V11.
         release.validate();
         assertThat(release.info().current().getVersion().toString()).isEqualTo("33");
     }
@@ -46,7 +46,7 @@ class StagingReleaseMigrationTests extends PostgresIntegrationTest {
         var permissions = jdbc.queryForList("SELECT role, permission FROM role_permissions ORDER BY role, permission");
 
         Flyway release = flyway(schema, null);
-        assertThat(release.migrate().migrationsExecuted).isEqualTo(7);
+        assertThat(release.migrate().migrationsExecuted).isEqualTo(8);
         release.validate();
         assertThat(release.info().current().getVersion().toString()).isEqualTo("33");
         for (String table : tables) assertThat(rows(jdbc, table)).as(table).isEqualTo(rows.get(table));
